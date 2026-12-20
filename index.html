@@ -81,7 +81,7 @@
     padding: 8px; position: relative; overflow-y: auto; gap: 6px;
   }
   .funnel-dropzone {
-    width: 150px; height: 145px; display: flex; flex-direction: column; align-items: center;
+    width: 150px; height: 145px; margin: 0 auto; display: flex; flex-direction: column; align-items: center;
     cursor: pointer; transition: transform 0.2s; position: relative;
   }
   .funnel-dropzone.drag-over { transform: scale(1.06); }
@@ -162,20 +162,30 @@
     display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 35;
   }
   .modal-bg.open { opacity: 1; pointer-events: auto; }
-  .modal-box {
-    background: #fff; width: 620px; max-width: 90%; border-radius: 14px; padding: 16px; border: 3px solid #2d3436;
-    transform: scale(0.85); transition: transform 0.25s ease; text-align: left; box-shadow: 5px 5px 0 #2d3436;
+    .modal-box {
+    background: #fff; width: 620px; max-width: 92%; border-radius: 14px; padding: 16px; border: 3px solid #2d3436;
+    transform: scale(0.85); transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1); text-align: left; box-shadow: 5px 5px 0 #2d3436;
+  }
+  .modal-box.fullscreen-pt {
+    width: 96%; height: 94%; max-width: 1320px; box-sizing: border-box;
+    display: flex; flex-direction: column; overflow: hidden; padding: 12px 16px;
   }
   .modal-bg.open .modal-box { transform: scale(1); }
-  .modal-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #dfe6e9; padding-bottom: 8px; margin-bottom: 10px; }
+  .modal-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #dfe6e9; padding-bottom: 8px; margin-bottom: 10px; flex-shrink: 0; }
   .tab-group button { background: #dfe6e9; color: #2d3436; border: 2px solid #2d3436; padding: 5px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; margin-right: 4px; }
   .tab-group button.active { background: #0984e3; color: #fff; }
   .btn-close { background: #d63031; color: #fff; border: 2px solid #2d3436; border-radius: 6px; padding: 3px 9px; font-weight: bold; cursor: pointer; }
-  .ptable { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; text-align: center; }
-  .pt-cell { border: 2px solid #2d3436; border-radius: 6px; padding: 6px 2px; font-size: 12px; background: #f5f6fa; cursor: pointer; }
+  .ptable { display: grid; grid-template-columns: repeat(18, minmax(46px, 1fr)); gap: 4px; text-align: center; overflow-x: auto; padding-bottom: 4px; }
+  .pt-cell {
+    border: 2px solid #2d3436; border-radius: 8px;
+    padding: 14px 4px; font-size: 12px; line-height: 1.3;
+    background: #f5f6fa; cursor: pointer; transition: transform 0.12s;
+  }
   .pt-cell.s { background: #ff7675; color: #fff; font-weight: bold; }
   .pt-cell.p { background: #ffeaa7; font-weight: bold; }
-  .pt-cell.empty { border: none; background: transparent; cursor: default; }
+  .pt-cell.d { background: #74b9ff; color: #2d3436; font-weight: bold; }
+  .pt-cell.f { background: #a29bfe; color: #fff; font-weight: bold; }
+  .pt-cell.empty { border: none; background: transparent; cursor: default; pointer-events: none; }
   .stable { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; }
   .stable th, .stable td { border: 2px solid #2d3436; padding: 6px; }
   .stable th { background: #dfe6e9; }
@@ -456,51 +466,142 @@
       </div>
     </div>
 
-    <div class="modal-bg" id="table-modal">
-      <div class="modal-box">
+        <div class="modal-bg" id="table-modal">
+      <div class="modal-box fullscreen-pt" id="table-modal-box">
         <div class="modal-top">
-          <b id="modal-title">Периодическая система (фрагмент)</b>
+          <b id="modal-title">Периодическая система Д. И. Менделеева (I–VI периоды)</b>
           <div class="tab-group">
             <button id="tab-pt" class="active" onclick="switchTab('pt')">Менделеева</button>
             <button id="tab-sol" onclick="switchTab('sol')">Растворимость</button>
             <button class="btn-close" onclick="closeTable()">✖</button>
           </div>
         </div>
-        <div id="view-pt">
+         <div id="view-pt" style="overflow-y:auto; flex:1; min-height:0; padding: 4px 8px 24px 4px;">
           <div class="ptable">
+            <!-- 1 период -->
             <div class="pt-cell s" onclick="inspectAtom('H')">1 H<br>Водород</div>
-            <div class="pt-cell empty"></div><div class="pt-cell empty"></div><div class="pt-cell empty"></div><div class="pt-cell empty"></div><div class="pt-cell empty"></div><div class="pt-cell empty"></div>
+            <div class="pt-cell empty" style="grid-column: span 16;"></div>
             <div class="pt-cell s" onclick="inspectAtom('He')">2 He<br>Гелий</div>
-            <div class="pt-cell s" onclick="inspectAtom('Li')">3 Li<br>Литий</div><div class="pt-cell s" onclick="inspectAtom('Be')">4 Be<br>Бериллий</div>
-            <div class="pt-cell p" onclick="inspectAtom('B')">5 B<br>Бор</div><div class="pt-cell p" onclick="inspectAtom('C')">6 C<br>Углерод</div><div class="pt-cell p" onclick="inspectAtom('N')">7 N<br>Азот</div>
-            <div class="pt-cell p" onclick="inspectAtom('O')">8 O<br>Кислород</div><div class="pt-cell p" onclick="inspectAtom('F')">9 F<br>Фтор</div><div class="pt-cell p" onclick="inspectAtom('Ne')">10 Ne<br>Неон</div>
-            <div class="pt-cell s" onclick="inspectAtom('Na')">11 Na<br>Натрий</div><div class="pt-cell s" onclick="inspectAtom('Mg')">12 Mg<br>Магний</div>
-            <div class="pt-cell p" onclick="inspectAtom('Al')">13 Al<br>Алюминий</div><div class="pt-cell p" onclick="inspectAtom('Si')">14 Si<br>Кремний</div><div class="pt-cell p" onclick="inspectAtom('P')">15 P<br>Фосфор</div>
-            <div class="pt-cell p" onclick="inspectAtom('S')">16 S<br>Сера</div><div class="pt-cell p" onclick="inspectAtom('Cl')">17 Cl<br>Хлор</div><div class="pt-cell p" onclick="inspectAtom('Ar')">18 Ar<br>Аргон</div>
+
+            <!-- 2 период -->
+            <div class="pt-cell s" onclick="inspectAtom('Li')">3 Li<br>Литий</div>
+            <div class="pt-cell s" onclick="inspectAtom('Be')">4 Be<br>Бериллий</div>
+            <div class="pt-cell empty" style="grid-column: span 10;"></div>
+            <div class="pt-cell p" onclick="inspectAtom('B')">5 B<br>Бор</div>
+            <div class="pt-cell p" onclick="inspectAtom('C')">6 C<br>Углерод</div>
+            <div class="pt-cell p" onclick="inspectAtom('N')">7 N<br>Азот</div>
+            <div class="pt-cell p" onclick="inspectAtom('O')">8 O<br>Кислород</div>
+            <div class="pt-cell p" onclick="inspectAtom('F')">9 F<br>Фтор</div>
+            <div class="pt-cell p" onclick="inspectAtom('Ne')">10 Ne<br>Неон</div>
+
+            <!-- 3 период -->
+            <div class="pt-cell s" onclick="inspectAtom('Na')">11 Na<br>Натрий</div>
+            <div class="pt-cell s" onclick="inspectAtom('Mg')">12 Mg<br>Магний</div>
+            <div class="pt-cell empty" style="grid-column: span 10;"></div>
+            <div class="pt-cell p" onclick="inspectAtom('Al')">13 Al<br>Алюминий</div>
+            <div class="pt-cell p" onclick="inspectAtom('Si')">14 Si<br>Кремний</div>
+            <div class="pt-cell p" onclick="inspectAtom('P')">15 P<br>Фосфор</div>
+            <div class="pt-cell p" onclick="inspectAtom('S')">16 S<br>Сера</div>
+            <div class="pt-cell p" onclick="inspectAtom('Cl')">17 Cl<br>Хлор</div>
+            <div class="pt-cell p" onclick="inspectAtom('Ar')">18 Ar<br>Аргон</div>
+
+            <!-- 4 период -->
+            <div class="pt-cell s" onclick="inspectAtom('K')">19 K<br>Калий</div>
+            <div class="pt-cell s" onclick="inspectAtom('Ca')">20 Ca<br>Кальций</div>
+            <div class="pt-cell d" onclick="inspectAtom('Sc')">21 Sc<br>Скандий</div>
+            <div class="pt-cell d" onclick="inspectAtom('Ti')">22 Ti<br>Титан</div>
+            <div class="pt-cell d" onclick="inspectAtom('V')">23 V<br>Ванадий</div>
+            <div class="pt-cell d" onclick="inspectAtom('Cr')">24 Cr<br>Хром</div>
+            <div class="pt-cell d" onclick="inspectAtom('Mn')">25 Mn<br>Марганец</div>
+            <div class="pt-cell d" onclick="inspectAtom('Fe')">26 Fe<br>Железо</div>
+            <div class="pt-cell d" onclick="inspectAtom('Co')">27 Co<br>Кобальт</div>
+            <div class="pt-cell d" onclick="inspectAtom('Ni')">28 Ni<br>Никель</div>
+            <div class="pt-cell d" onclick="inspectAtom('Cu')">29 Cu<br>Медь</div>
+            <div class="pt-cell d" onclick="inspectAtom('Zn')">30 Zn<br>Цинк</div>
+            <div class="pt-cell p" onclick="inspectAtom('Ga')">31 Ga<br>Галлий</div>
+            <div class="pt-cell p" onclick="inspectAtom('Ge')">32 Ge<br>Германий</div>
+            <div class="pt-cell p" onclick="inspectAtom('As')">33 As<br>Мышьяк</div>
+            <div class="pt-cell p" onclick="inspectAtom('Se')">34 Se<br>Селен</div>
+            <div class="pt-cell p" onclick="inspectAtom('Br')">35 Br<br>Бром</div>
+            <div class="pt-cell p" onclick="inspectAtom('Kr')">36 Kr<br>Криптон</div>
+
+            <!-- 5 период -->
+            <div class="pt-cell s" onclick="inspectAtom('Rb')">37 Rb<br>Рубидий</div>
+            <div class="pt-cell s" onclick="inspectAtom('Sr')">38 Sr<br>Стронций</div>
+            <div class="pt-cell d" onclick="inspectAtom('Y')">39 Y<br>Иттрий</div>
+            <div class="pt-cell d" onclick="inspectAtom('Zr')">40 Zr<br>Цирконий</div>
+            <div class="pt-cell d" onclick="inspectAtom('Nb')">41 Nb<br>Ниобий</div>
+            <div class="pt-cell d" onclick="inspectAtom('Mo')">42 Mo<br>Молибден</div>
+            <div class="pt-cell d" onclick="inspectAtom('Tc')">43 Tc<br>Технеций</div>
+            <div class="pt-cell d" onclick="inspectAtom('Ru')">44 Ru<br>Рутений</div>
+            <div class="pt-cell d" onclick="inspectAtom('Rh')">45 Rh<br>Родий</div>
+            <div class="pt-cell d" onclick="inspectAtom('Pd')">46 Pd<br>Палладий</div>
+            <div class="pt-cell d" onclick="inspectAtom('Ag')">47 Ag<br>Серебро</div>
+            <div class="pt-cell d" onclick="inspectAtom('Cd')">48 Cd<br>Кадмий</div>
+            <div class="pt-cell p" onclick="inspectAtom('In')">49 In<br>Индий</div>
+            <div class="pt-cell p" onclick="inspectAtom('Sn')">50 Sn<br>Олово</div>
+            <div class="pt-cell p" onclick="inspectAtom('Sb')">51 Sb<br>Сурьма</div>
+            <div class="pt-cell p" onclick="inspectAtom('Te')">52 Te<br>Теллур</div>
+            <div class="pt-cell p" onclick="inspectAtom('I')">53 I<br>Иод</div>
+            <div class="pt-cell p" onclick="inspectAtom('Xe')">54 Xe<br>Ксенон</div>
+
+            <!-- 6 период -->
+            <div class="pt-cell s" onclick="inspectAtom('Cs')">55 Cs<br>Цезий</div>
+            <div class="pt-cell s" onclick="inspectAtom('Ba')">56 Ba<br>Барий</div>
+            <div class="pt-cell f" title="Лантаноиды (57–71)">57–71<br>La–Lu</div>
+            <div class="pt-cell d" onclick="inspectAtom('Hf')">72 Hf<br>Гафний</div>
+            <div class="pt-cell d" onclick="inspectAtom('Ta')">73 Ta<br>Тантал</div>
+            <div class="pt-cell d" onclick="inspectAtom('W')">74 W<br>Вольфрам</div>
+            <div class="pt-cell d" onclick="inspectAtom('Re')">75 Re<br>Рений</div>
+            <div class="pt-cell d" onclick="inspectAtom('Os')">76 Os<br>Осмий</div>
+            <div class="pt-cell d" onclick="inspectAtom('Ir')">77 Ir<br>Иридий</div>
+            <div class="pt-cell d" onclick="inspectAtom('Pt')">78 Pt<br>Платина</div>
+            <div class="pt-cell d" onclick="inspectAtom('Au')">79 Au<br>Золото</div>
+            <div class="pt-cell d" onclick="inspectAtom('Hg')">80 Hg<br>Ртуть</div>
+            <div class="pt-cell p" onclick="inspectAtom('Tl')">81 Tl<br>Таллий</div>
+            <div class="pt-cell p" onclick="inspectAtom('Pb')">82 Pb<br>Свинец</div>
+            <div class="pt-cell p" onclick="inspectAtom('Bi')">83 Bi<br>Висмут</div>
+            <div class="pt-cell p" onclick="inspectAtom('Po')">84 Po<br>Полоний</div>
+            <div class="pt-cell p" onclick="inspectAtom('At')">85 At<br>Астат</div>
+            <div class="pt-cell p" onclick="inspectAtom('Rn')">86 Rn<br>Радон</div>
           </div>
-          <div class="atom-card" id="atom-card">
-            <div style="display:flex; justify-content:space-between; font-size:13px;"><b id="atom-title">Элемент</b><span id="atom-cfg" style="color:#0984e3; font-weight:bold;"></span></div>
+
+          <div style="font-size:11px; color:#636e72; margin-top:6px;">
+            <span style="background:#ff7675; color:#fff; padding:1px 6px; border-radius:4px; font-weight:bold;">s-элементы</span>
+            <span style="background:#ffeaa7; padding:1px 6px; border-radius:4px; font-weight:bold; margin-left:4px;">p-элементы</span>
+            <span style="background:#74b9ff; padding:1px 6px; border-radius:4px; font-weight:bold; margin-left:4px;">d-элементы</span>
+            <span style="margin-left:8px;">Нажми на нужный элемент, чтобы изучить строение атома и квантовые ячейки!</span>
+          </div>
+
+                    <div class="atom-card" id="atom-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:13px;">
+              <b id="atom-title">Элемент</b>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span id="atom-cfg" style="color:#0984e3; font-weight:bold;"></span>
+                <button class="btn-close" style="padding:1px 7px; font-size:11px;" onclick="document.getElementById('atom-card').className='atom-card'" title="Скрыть карточку атома">✖</button>
+              </div>
+            </div>
             <div class="atom-flex">
               <div class="shells-box" id="atom-shells"></div>
               <div class="orb-row" id="atom-orbs"></div>
             </div>
           </div>
         </div>
-        <div id="view-sol" style="display:none;">
+        <div id="view-sol" style="display:none; overflow-y:auto; flex:1;">
           <table class="stable">
-            <tr><th>Ионы</th><th>H⁺</th><th>Na⁺</th><th>Ca²⁺</th><th>Cu²⁺</th><th>Ba²⁺</th></tr>
-            <tr><td><b>OH⁻</b></td><td class="sol-r">H₂O</td><td class="sol-r">Р</td><td class="sol-m">М</td><td class="sol-n">Н</td><td class="sol-r">Р</td></tr>
-            <tr><td><b>SO₄²⁻</b></td><td class="sol-r">Р</td><td class="sol-r">Р</td><td class="sol-m">М</td><td class="sol-r">Р</td><td class="sol-n">Н (осадок)</td></tr>
-            <tr><td><b>SO₃²⁻</b></td><td class="sol-r">Р (газ)</td><td class="sol-r">Р</td><td class="sol-n">Н</td><td class="sol-x">—</td><td class="sol-n">Н</td></tr>
-            <tr><td><b>S²⁻</b></td><td class="sol-r">Р (газ)</td><td class="sol-r">Р</td><td class="sol-x">—</td><td class="sol-n">Н</td><td class="sol-x">—</td></tr>
+            <tr><th>Ионы</th><th>H⁺</th><th>Na⁺</th><th>Ca²⁺</th><th>Cu²⁺</th><th>Fe²⁺</th><th>Fe³⁺</th><th>Ag⁺</th></tr>
+            <tr><td><b>OH⁻</b></td><td class="sol-r">H₂O</td><td class="sol-r">Р</td><td class="sol-m">М</td><td class="sol-n">Н</td><td class="sol-n">Н</td><td class="sol-n">Н</td><td class="sol-x">— (Ag₂O)</td></tr>
+            <tr><td><b>SO₄²⁻</b></td><td class="sol-r">Р</td><td class="sol-r">Р</td><td class="sol-m">М</td><td class="sol-r">Р</td><td class="sol-r">Р</td><td class="sol-r">Р</td><td class="sol-m">М</td></tr>
+            <tr><td><b>NO₃⁻</b></td><td class="sol-r">Р</td><td class="sol-r">Р</td><td class="sol-r">Р</td><td class="sol-r">Р</td><td class="sol-r">Р</td><td class="sol-r">Р</td><td class="sol-r">Р</td></tr>
+            <tr><td><b>CO₃²⁻</b></td><td class="sol-r">Р (газ)</td><td class="sol-r">Р</td><td class="sol-n">Н</td><td class="sol-x">—</td><td class="sol-n">Н</td><td class="sol-x">—</td><td class="sol-n">Н</td></tr>
+            <tr><td><b>S²⁻</b></td><td class="sol-r">Р (газ)</td><td class="sol-r">Р</td><td class="sol-x">—</td><td class="sol-n">Н</td><td class="sol-n">Н</td><td class="sol-x">—</td><td class="sol-n">Н</td></tr>
           </table>
-          <div style="font-size:11px; color:#636e72; margin-top:6px;">Р — растворимо, М — малорастворимо, Н — нерастворимо, — — разлагается водой.</div>
+          <div style="font-size:11px; color:#636e72; margin-top:6px;">Р — растворимо, М — малорастворимо, Н — нерастворимо, — — разлагается водой / не существует.</div>
         </div>
       </div>
     </div>
+   </div>
   </div>
-</div>
-
 <div class="modal-bg" id="menu-modal">
   <div class="modal-box" style="width:430px; text-align:center;">
     <div class="modal-top">
@@ -510,7 +611,8 @@
     <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
       <button class="action" style="background:#00b894; color:#fff; font-size:14px;" onclick="saveGame(true)">💾 Сохранить прогресс</button>
       <button class="action" id="btn-hints" style="background:#0984e3; color:#fff; font-size:14px;" onclick="toggleHints()">📖 Подсказки: ВКЛ</button>
-      <button class="action" style="background:#6c5ce7; color:#fff; font-size:14px;" onclick="openUpdates()">📜 Обновления (v2.0)</button>
+      <button class="action" style="background:#fdcb6e; color:#2d3436; font-size:14px;" onclick="openAchievements()">🏆 Достижения (<span id="ach-count">0/4</span>)</button>
+      <button class="action" style="background:#6c5ce7; color:#fff; font-size:14px;" onclick="openUpdates()">📜 Обновления (v2.1)</button>
       <button class="action" style="background:#d63031; color:#fff; font-size:14px;" onclick="resetGame()">🔄 Сбросить игру и начать заново</button>
     </div>
     <div id="save-status" style="font-size:12px; color:#636e72; margin-top:10px;">Автосохранение активно</div>
@@ -525,10 +627,18 @@
     </div>
     <div style="max-height:270px; overflow-y:auto; padding-right:6px; font-size:13px; line-height:1.45;">
       <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
-        <b style="color:#0984e3;">Версия 2.0 (Текущая)</b> — Большое обновление неорганической химии и оборудования<br>
+        <b style="color:#d35400;">Версия 2.1 (Текущая) — Обновление «Драгоценное» 👑</b><br>
+        • В магазин добавлены 5 новых элементов: <b>Углерод (C), Железо (Fe), Медь (Cu), Серебро (Ag) и Золото (Au)</b> со сбалансированными ценами.<br>
+        • Добавлено более 35 новых соединений (карбонаты, оксиды, гидроксиды, сульфиды и соли металлов) и десятки реакций, включая пирометаллургию (восстановление металлов углём и водородом) и ряд активности.<br>
+        • Таблица Менделеева расширена до <b>VI периода</b> (включая d-элементы с проскоком электрона) и адаптирована под масштаб лаборатории с плавной прокруткой колёсиком.<br>
+        • Улучшена вытяжка (захватывает сразу несколько газов в одной реакции и при разложении) и выровнена воронка над приёмной колбой.<br>
+        • Добавлена система <b>Достижений</b> со скрытыми наградами и новые редкие поставщики: <b>Гейл Беттикер</b> и мифический <b>Д. И. Менделеев</b> (шанс 0.1%).
+      </div>
+      <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
+        <b style="color:#0984e3;">Версия 2.0</b> — Большое обновление неорганической химии и оборудования<br>
         • Добавлены все возможные оксиды, пероксид натрия, кислоты, гидроксиды и 5 классов солей для базовых элементов.<br>
         • Реализована выдвижная воронка с фильтром и приёмной колбой для разделения осадков и растворов в реакциях обмена.<br>
-        • Добавлена лабораторная вытяжка для захвата газов и термическое разложение нестабильных кислот на спиртовке.<br>
+        • Добавлена лабораторная вытяжка для захвата газов и термическое разложение нестабильных соединений на спиртовке.<br>
         • Появились ежедневные задания (4 заказа в день с повышенной наградой) и 4 органайзера в магазине ChemStore.
       </div>
       <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
@@ -544,7 +654,7 @@
       <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
         <b style="color:#0984e3;">Версия 1.7</b> — Электронное строение атома и ЕГЭ-тренажер<br>
         • В таблицу Менделеева добавлены ядро с зарядом, энергетические дуги и квантовые ячейки (s, p, d) со стрелками.<br>
-        • Добавлено переключение валентных состояний для всех 18 элементов и новые реактивы: Литий, Бериллий, Азот.
+        • Добавлено переключение валентных состояний элементов и новые реактивы: Литий, Бериллий, Азот.
       </div>
       <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
         <b style="color:#0984e3;">Версия 1.6</b> — Тактильные пробирки, спиртовка и правило ТБ<br>
@@ -577,6 +687,18 @@
   </div>
 </div>
 
+<div class="modal-bg" id="ach-modal">
+  <div class="modal-box" style="width:500px; text-align:left;">
+    <div class="modal-top">
+      <b>🏆 Достижения лаборатории</b>
+      <button class="btn-close" onclick="closeAchievements()">✖</button>
+    </div>
+    <div style="font-size:12px; color:#636e72; margin-bottom:10px;">
+      Выполняй особые условия в лаборатории и магазине, чтобы открыть скрытые награды!
+    </div>
+    <div id="ach-list" style="max-height:300px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding-right:4px;"></div>
+  </div>
+</div>
 
 <div class="modal-bg" id="gear-modal">
   <div class="modal-box" style="width:450px; text-align:left;">
@@ -637,13 +759,13 @@
         <div class="el-row-card" style="flex-direction:column; align-items:center; text-align:center; padding:22px 16px;" onclick="openShopCat('metals', '🔩 Раздел: Металлы')">
           <div style="font-size:38px; margin-bottom:8px;">🔩</div>
           <div class="el-row-title" style="font-size:18px;">Металлы</div>
-          <div class="el-row-desc" style="margin-top:4px;">Щелочные и амфотерные металлы (Li, Be, Na)</div>
+          <div class="el-row-desc" style="margin-top:4px;">Щелочные и амфотерные</div>
         </div>
 
         <div class="el-row-card" style="flex-direction:column; align-items:center; text-align:center; padding:22px 16px;" onclick="openShopCat('nonmetals', '🧪 Раздел: Неметаллы')">
           <div style="font-size:38px; margin-bottom:8px;">🧪</div>
           <div class="el-row-title" style="font-size:18px;">Неметаллы</div>
-          <div class="el-row-desc" style="margin-top:4px;">Газы-окислители, водород, азот и сера (H, N, O, S)</div>
+          <div class="el-row-desc" style="margin-top:4px;">Газы и твёрдые неметаллы для синтеза</div>
         </div>
 
         <div class="el-row-card" style="flex-direction:column; align-items:center; text-align:center; padding:22px 16px;" onclick="openShopCat('gear', '🥽 Раздел: Обмундирование')">
@@ -669,6 +791,13 @@
           </div>
           <span style="font-weight:bold; color:#0984e3;">18 ₽ ➔</span>
         </div>
+        <div class="el-row-card" onclick="openOffer('Na', 20)">
+          <div class="el-row-left">
+            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px;"></div></div>
+            <div><div class="el-row-title">Натрий (Na)</div><div class="el-row-desc">Активный щелочной металл</div></div>
+          </div>
+          <span style="font-weight:bold; color:#0984e3;">20 ₽ ➔</span>
+        </div>
         <div class="el-row-card" onclick="openOffer('Be', 22)">
           <div class="el-row-left">
             <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px;"></div></div>
@@ -676,12 +805,33 @@
           </div>
           <span style="font-weight:bold; color:#0984e3;">22 ₽ ➔</span>
         </div>
-        <div class="el-row-card" onclick="openOffer('Na', 20)">
+        <div class="el-row-card" onclick="openOffer('Fe', 25)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px;"></div></div>
-            <div><div class="el-row-title">Натрий (Na)</div><div class="el-row-desc">Активный щелочной металл</div></div>
+            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px; filter:brightness(0.8);"></div></div>
+            <div><div class="el-row-title">Железо (Fe)</div><div class="el-row-desc">Металл средней активности (степени +2 и +3)</div></div>
           </div>
-          <span style="font-weight:bold; color:#0984e3;">20 ₽ ➔</span>
+          <span style="font-weight:bold; color:#0984e3;">25 ₽ ➔</span>
+        </div>
+        <div class="el-row-card" onclick="openOffer('Cu', 35)">
+          <div class="el-row-left">
+            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px; background:linear-gradient(135deg,#fab1a0,#e17055);"></div></div>
+            <div><div class="el-row-title">Медь (Cu)</div><div class="el-row-desc">Полублагородный металл красно-розового цвета</div></div>
+          </div>
+          <span style="font-weight:bold; color:#0984e3;">35 ₽ ➔</span>
+        </div>
+        <div class="el-row-card" style="border-color:#74b9ff;" onclick="openOffer('Ag', 90)">
+          <div class="el-row-left">
+            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px; background:linear-gradient(135deg,#ffffff,#dfe6e9);"></div></div>
+            <div><div class="el-row-title">Серебро (Ag) ⭐</div><div class="el-row-desc">Драгоценный благородный металл</div></div>
+          </div>
+          <span style="font-weight:bold; color:#0984e3;">90 ₽ ➔</span>
+        </div>
+        <div class="el-row-card" style="border-color:#fdcb6e; background:#fffdf5;" onclick="openOffer('Au', 250)">
+          <div class="el-row-left">
+            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px; background:linear-gradient(135deg,#ffeaa7,#f1c40f);"></div></div>
+            <div><div class="el-row-title">Золото (Au) 👑</div><div class="el-row-desc">Редкий драгоценный металл высшей пробы</div></div>
+          </div>
+          <span style="font-weight:bold; color:#d35400;">250 ₽ ➔</span>
         </div>
       </div>
 
@@ -694,6 +844,13 @@
           </div>
           <span style="font-weight:bold; color:#0984e3;">10 ₽ ➔</span>
         </div>
+        <div class="el-row-card" onclick="openOffer('O', 10)">
+          <div class="el-row-left">
+            <div class="el-icon-box"><div class="sub-gas-o" style="margin:0; width:28px; height:28px;"></div></div>
+            <div><div class="el-row-title">Кислород (O)</div><div class="el-row-desc">Газ-окислитель, поддерживает горение</div></div>
+          </div>
+          <span style="font-weight:bold; color:#0984e3;">10 ₽ ➔</span>
+        </div>
         <div class="el-row-card" onclick="openOffer('N', 12)">
           <div class="el-row-left">
             <div class="el-icon-box"><div class="sub-gas-h" style="margin:0; width:28px; height:28px; filter:hue-rotate(60deg);"></div></div>
@@ -701,12 +858,12 @@
           </div>
           <span style="font-weight:bold; color:#0984e3;">12 ₽ ➔</span>
         </div>
-        <div class="el-row-card" onclick="openOffer('O', 10)">
+        <div class="el-row-card" onclick="openOffer('C', 14)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-gas-o" style="margin:0; width:28px; height:28px;"></div></div>
-            <div><div class="el-row-title">Кислород (O)</div><div class="el-row-desc">Газ-окислитель, поддерживает горение</div></div>
+            <div class="el-icon-box"><div class="sub-powder" style="margin:0; width:36px; height:20px; background:#2d3436;"></div></div>
+            <div><div class="el-row-title">Углерод (C)</div><div class="el-row-desc">Неметалл (графит/уголь), отличный восстановитель</div></div>
           </div>
-          <span style="font-weight:bold; color:#0984e3;">10 ₽ ➔</span>
+          <span style="font-weight:bold; color:#0984e3;">14 ₽ ➔</span>
         </div>
         <div class="el-row-card" onclick="openOffer('S', 15)">
           <div class="el-row-left">
@@ -716,7 +873,7 @@
           <span style="font-weight:bold; color:#0984e3;">15 ₽ ➔</span>
         </div>
       </div>
-
+         
       <!-- РАЗДЕЛ 3: ОБМУНДИРОВАНИЕ -->
       <div class="tablet-list" id="shop-sec-gear" style="display:none;">
         <div class="el-row-card" style="border-color:#00b894;" onclick="heal()">
@@ -775,7 +932,7 @@
 </div>
 
 <div id="info">📖 Справочник химика:
-1) В магазин добавлены Литий (Li), Бериллий (Be) и Азот (N). 2) В таблице Менделеева у серы, фосфора, хлора и углерода можно переключать валентности!</div>
+Встречайте, самое дорогое обновление игры! "Драгоценное". В магазин добавлены Fe, Cu, Au, Ag, C; Больше пространства для химии! Подробнее можно ознакомиться в списке обновлений.</div>
 <script>
 // >>>>>> НАЧАЛО ОКНА 6Б: БАЗА ДАННЫХ (ЧАСТЬ 1) <<<<<<
 var money = 100, hp = 100, inv = {}, busy = false, rackOpen = false, burnerOn = false;
@@ -842,10 +999,56 @@ var db = {
   'Li2S': { name: 'Сульфид лития', vis: 'sub-salt', price: 95, text: 'Бескислородная соль (сульфид). Белые или желтоватые кристаллы.' },
   'Na2S': { name: 'Сульфид натрия', vis: 'sub-salt', price: 100, text: 'Бескислородная соль (сульфид). Гидролизуется по аниону.' },
   'BeS': { name: 'Сульфид бериллия', vis: 'sub-salt', price: 105, text: 'Бинарное соединение бериллия и серы. Необратимо разлагается водой.' },
-  '(NH4)2S': { name: 'Сульфид аммония', vis: 'sub-liq-alkali', price: 95, text: 'Раствор сульфида аммония с резким запахом.' }
+  '(NH4)2S': { name: 'Сульфид аммония', vis: 'sub-liq-alkali', price: 95, text: 'Раствор сульфида аммония с резким запахом.' },
+
+  // === ОБНОВЛЕНИЕ v2.1 «ДРАГОЦЕННОЕ» ===
+  // Новые простые вещества
+  'C': { name: 'Углерод', vis: 'sub-powder', price: 14, text: 'Неметалл (уголь/графит). При нагревании восстанавливает многие металлы из оксидов.' },
+  'Fe': { name: 'Железо', vis: 'sub-metal', price: 25, text: 'Металл средней активности. Образует два ряда соединений: Fe(II) и Fe(III).' },
+  'Cu': { name: 'Медь', vis: 'sub-metal', price: 35, text: 'Малоактивный металл (стоит после H₂ в ряду активности). Не вытесняет водород из кислот!' },
+  'Ag': { name: 'Серебро', vis: 'sub-metal', price: 90, text: 'Благородный драгоценный металл. Не окисляется кислородом напрямую, растворяется в HNO₃.' },
+  'Au': { name: 'Золото', vis: 'sub-metal', price: 250, text: 'Самый инертный драгоценный металл. Не растворяется даже в чистой азотной или серной кислоте!' },
+
+  // Оксиды и кислоты углерода, карбонаты
+  'CO': { name: 'Оксид углерода (II)', vis: 'sub-gas-so2', price: 45, text: 'Угарный газ. Несолеобразующий оксид, очень ядовит! Сильный восстановитель.' },
+  'CO2': { name: 'Оксид углерода (IV)', vis: 'sub-gas-so2', price: 35, text: 'Углекислый газ. Кислотный оксид, не поддерживает горение.' },
+  'H2CO3': { name: 'Угольная кислота', vis: 'sub-liq-acid', price: 65, text: 'Очень слабая и неустойчивая кислота, легко распадается на CO₂ и воду.' },
+  'Na2CO3': { name: 'Карбонат натрия', vis: 'sub-salt', price: 135, text: 'Кальцинированная сода. Растворимая средняя соль угольной кислоты.' },
+  'Li2CO3': { name: 'Карбонат лития', vis: 'sub-salt', price: 135, text: 'Малорастворимая соль лития и угольной кислоты (исключение среди щелочных металлов!).' },
+  'FeCO3': { name: 'Карбонат железа (II)', vis: 'sub-salt', price: 140, text: 'Нерастворимый в воде осадок (сидерит).' },
+  'Ag2CO3': { name: 'Карбонат серебра', vis: 'sub-salt', price: 210, text: 'Желтоватый нерастворимый осадок соли серебра.' },
+
+  // Соединения железа, меди, серебра и золота
+  'FeO': { name: 'Оксид железа (II)', vis: 'sub-salt', price: 60, text: 'Основный оксид чёрного цвета, не растворяется в воде.' },
+  'Fe2O3': { name: 'Оксид железа (III)', vis: 'sub-powder', price: 70, text: 'Амфотерный оксид буро-красного цвета (основа ржавчины).' },
+  'Fe3O4': { name: 'Железная окалина', vis: 'sub-salt', price: 80, text: 'Смешанный оксид FeO·Fe₂O₃. Образуется при горении железа в кислороде!' },
+  'Fe(OH)2': { name: 'Гидроксид железа (II)', vis: 'sub-salt', price: 95, text: 'Серо-зелёный студенистый осадок. На воздухе быстро буреет!' },
+  'Fe(OH)3': { name: 'Гидроксид железа (III)', vis: 'sub-powder', price: 110, text: 'Нерастворимый осадок бурого цвета.' },
+  'FeSO4': { name: 'Сульфат железа (II)', vis: 'sub-salt', price: 145, text: 'Железный купорос (раствор светло-зелёного оттенка).' },
+  'Fe2(SO4)3': { name: 'Сульфат железа (III)', vis: 'sub-salt', price: 165, text: 'Соль трёхвалентного железа и серной кислоты.' },
+  'Fe(NO3)2': { name: 'Нитрат железа (II)', vis: 'sub-salt', price: 150, text: 'Растворимая соль двухвалентного железа и азотной кислоты.' },
+  'Fe(NO3)3': { name: 'Нитрат железа (III)', vis: 'sub-salt', price: 170, text: 'Растворимая соль трёхвалентного железа и азотной кислоты.' },
+  'FeS': { name: 'Сульфид железа (II)', vis: 'sub-salt', price: 110, text: 'Чёрные кристаллы, нерастворимые в воде (пирит/пирротин).' },
+
+  'Cu2O': { name: 'Оксид меди (I)', vis: 'sub-powder', price: 75, text: 'Красный оксид одновалентной меди.' },
+  'CuO': { name: 'Оксид меди (II)', vis: 'sub-salt', price: 80, text: 'Основный оксид чёрного цвета, не растворяется в воде.' },
+  'Cu(OH)2': { name: 'Гидроксид меди (II)', vis: 'sub-liq-water', price: 115, text: 'Ярко-голубой студенистый осадок! При нагревании чернеет.' },
+  'CuSO4': { name: 'Сульфат меди (II)', vis: 'sub-liq-water', price: 160, text: 'Медный купорос (раствор голубого цвета).' },
+  'Cu(NO3)2': { name: 'Нитрат меди (II)', vis: 'sub-liq-water', price: 165, text: 'Растворимая соль меди голубого цвета.' },
+  'CuS': { name: 'Сульфид меди (II)', vis: 'sub-salt', price: 120, text: 'Чёрный нерастворимый осадок, не растворяется даже в разбавленных кислотах!' },
+
+  'Ag2O': { name: 'Оксид серебра (I)', vis: 'sub-salt', price: 185, text: 'Тёмно-бурый осадок. Выпадает вместо неустойчивого AgOH!' },
+  'AgNO3': { name: 'Нитрат серебра (I)', vis: 'sub-salt', price: 220, text: 'Ляпис. Важнейшая растворимая соль серебра для качественных реакций!' },
+  'Ag2SO4': { name: 'Сульфат серебра (I)', vis: 'sub-salt', price: 215, text: 'Малорастворимый белый кристаллический осадок.' },
+  'Ag2S': { name: 'Сульфид серебра (I)', vis: 'sub-salt', price: 195, text: 'Чёрный налёт (именно из-за него темнеет столовое серебро!).' },
+
+  'Au2O3': { name: 'Оксид золота (III)', vis: 'sub-powder', price: 480, text: 'Бурый порошок, крайне неустойчив и при нагревании распадается на чистое золото и кислород!' },
+  'Au(NO3)3': { name: 'Нитрат золота (III)', vis: 'sub-salt', price: 550, text: 'Редчайшее соединение золота с азотной кислотой (получается в жёстких условиях).' },
+  'Au2S3': { name: 'Сульфид золота (III)', vis: 'sub-salt', price: 520, text: 'Тёмно-бурый порошок, соединение золота с серой.' }
+
 };
 // >>>>>> БАЗА ДАННЫХ (ЧАСТЬ 2: РЕЦЕПТЫ) <<<<<<
-var recipes = {
+  var recipes = {
   // 1. Синтез оксидов и пероксидов
   'H+O+heat': { res: 'H2O', fx: 'fx-flash', msg: 'Водород сгорел в кислороде со вспышкой! Образовалась вода.' },
   'Li+O+heat': { res: 'Li2O', fx: 'fx-flash', msg: 'Литий сгорел в кислороде с образованием основного оксида Li₂O!' },
@@ -856,8 +1059,8 @@ var recipes = {
   'O+S+heat': { res: 'SO2', fx: 'fx-smoke', msg: 'Сера сгорела с образованием сернистого газа SO₂.' },
   'O+SO2+heat': { res: 'SO3', fx: 'fx-smoke', msg: 'Оксид серы (IV) окислился до высшего оксида SO₃.' },
   'N+O+heat': { res: 'NO', fx: 'fx-flash', msg: 'При сильном нагревании азот окислился до несолеобразующего оксида NO.' },
-  'NH3+O+heat': { res: 'NO', fx: 'fx-flash', msg: 'Каталитическое окисление аммиака! Получен оксид азота (II) NO.' },
-  'H+NO+heat': { res: 'N2O', fx: 'fx-smoke', msg: 'NO восстановился водородом при нагревании до «веселящего газа» N₂O!' },
+  'NH3+O+heat': { res: 'NO', gas: ['H2O'], fx: 'fx-flash', msg: 'Каталитическое окисление аммиака! Получен оксид NO, а водяной пар H₂O↑ ушёл в вытяжку!' },
+  'H+NO+heat': { res: 'N2O', gas: ['H2O'], fx: 'fx-smoke', msg: 'NO восстановился водородом до «веселящего газа» N₂O, а водяной пар H₂O↑ уловила вытяжка!' },
   'NO+O+cold': { res: 'NO2', fx: 'fx-smoke', msg: 'Бесцветный NO окислился кислородом на воздухе до бурого газа NO₂!' },
   'NO+NO2+cold': { res: 'N2O3', fx: 'fx-smoke', msg: 'Смесь NO и NO₂ образовала тёмно-синий оксид азота (III) N₂O₃!' },
   'NO2+O+heat': { res: 'N2O5', fx: 'fx-flash', msg: 'Доокисление NO₂ привело к образованию высшего оксида азота (V) N₂O₅!' },
@@ -869,15 +1072,15 @@ var recipes = {
   'H2O+N2O3+cold': { res: 'HNO2', fx: 'fx-smoke', msg: 'Кислотный оксид N₂O₃ растворился в воде с образованием азотистой кислоты HNO₂.' },
   'H2O+NO2+cold': { res: 'HNO3', fx: 'fx-smoke', msg: 'Оксид азота (IV) прореагировал с водой с образованием азотной кислоты!' },
   'H2O+N2O5+cold': { res: 'HNO3', fx: 'fx-smoke', msg: 'Высший оксид N₂O₅ энергично соединился с водой с образованием азотной кислоты!' },
-  'H2O+Li+cold': { res: 'LiOH', fx: 'fx-flash', msg: 'Литий прореагировал с водой с выделением водорода и образованием щёлочи LiOH.' },
+  'H2O+Li+cold': { res: 'LiOH', gas: ['H'], fx: 'fx-flash', msg: 'Литий прореагировал с водой! В пробирке щёлочь LiOH, а выделившийся водород H₂↑ захватила вытяжка!' },
   'H2O+Li2O+cold': { res: 'LiOH', fx: 'fx-smoke', msg: 'Основный оксид лития растворился в воде с образованием щёлочи LiOH!' },
   'H2O+Na2O+cold': { res: 'NaOH', fx: 'fx-smoke', msg: 'Основный оксид натрия растворился в воде с образованием щёлочи NaOH.' },
-  'H2O+Na2O2+cold': { res: 'NaOH', fx: 'fx-flash', msg: 'Пероксид натрия прореагировал с водой с образованием NaOH и выделением O₂!' },
+  'H2O+Na2O2+cold': { res: 'NaOH', gas: ['O'], fx: 'fx-flash', msg: 'Пероксид натрия прореагировал с водой с образованием NaOH, а кислород O₂↑ ушёл в вытяжку!' },
   'Li+N+cold': { res: 'Li3N', fx: 'fx-smoke', msg: 'Литий соединился с азотом прямо при комнатной температуре!' },
   'H+N+heat': { res: 'NH3', fx: 'fx-smoke', msg: 'При нагревании азот и водород образовали аммиак NH₃.' },
   'H2O+Li3N+cold': { res: 'NH3', fx: 'fx-smoke', msg: 'Необратимый гидролиз нитрида лития! Выделился аммиак NH₃.' },
 
-  // Амфотерный гидроксид бериллия (реакция обмена: осадок + растворимая соль -> нужна воронка!)
+  // Амфотерный гидроксид бериллия (осадок + раствор -> воронка)
   'BeSO4+NaOH+cold': { split: ['Be(OH)2', 'Na2SO4'], fx: 'fx-smoke', msg: 'Реакция обмена! Выпал белый осадок Be(OH)₂ в растворе Na₂SO₄. Открой «🧪 Воронку» справа и отфильтруй смесь!' },
   'BeSO4+LiOH+cold': { split: ['Be(OH)2', 'Li2SO4'], fx: 'fx-smoke', msg: 'Реакция обмена! Выпал белый осадок Be(OH)₂ в растворе Li₂SO₄. Открой «🧪 Воронку» справа и отфильтруй смесь!' },
   'Be(NO3)2+NaOH+cold': { split: ['Be(OH)2', 'NaNO3'], fx: 'fx-smoke', msg: 'Реакция обмена! Выпал белый осадок Be(OH)₂ в растворе NaNO₃. Открой «🧪 Воронку» справа и отфильтруй смесь!' },
@@ -887,30 +1090,30 @@ var recipes = {
   'H2SO4+LiOH+cold': { res: 'Li2SO4', fx: 'fx-flash', msg: 'Реакция нейтрализации! Образовался сульфат лития Li₂SO₄.' },
   'H2SO4+Li2O+cold': { res: 'Li2SO4', fx: 'fx-smoke', msg: 'Основный оксид прореагировал с кислотой — получен сульфат лития!' },
   'Li2O+SO3+heat': { res: 'Li2SO4', fx: 'fx-flash', msg: 'Основный и кислотный оксиды соединились в соль Li₂SO₄!' },
-  'H2SO4+Li+cold': { res: 'Li2SO4', fx: 'fx-flash', msg: 'Активный металл вытеснил водород из кислоты — образовался сульфат лития!' },
+  'H2SO4+Li+cold': { res: 'Li2SO4', gas: ['H'], fx: 'fx-flash', msg: 'Активный металл вытеснил водород H₂↑ (ушёл в вытяжку) — образовался сульфат лития!' },
   'H2SO4+NaOH+cold': { res: 'Na2SO4', fx: 'fx-flash', msg: 'Реакция нейтрализации! Образовался сульфат натрия Na₂SO₄.' },
   'H2SO4+Na2O+cold': { res: 'Na2SO4', fx: 'fx-smoke', msg: 'Основный оксид натрия прореагировал с серной кислотой!' },
   'Na2O+SO3+heat': { res: 'Na2SO4', fx: 'fx-flash', msg: 'Сплавление основного и кислотного оксидов дало сульфат натрия!' },
-  'H2SO4+Na+cold': { res: 'Na2SO4', fx: 'fx-flash', msg: 'Натрий бурно прореагировал с кислотой с образованием сульфата натрия!' },
+  'H2SO4+Na+cold': { res: 'Na2SO4', gas: ['H'], fx: 'fx-flash', msg: 'Натрий бурно прореагировал с кислотой! Водород H₂↑ захвачен вытяжкой, в пробирке Na₂SO₄.' },
   'Be(OH)2+H2SO4+cold': { res: 'BeSO4', fx: 'fx-smoke', msg: 'Амфотерный гидроксид бериллия растворился в кислоте с образованием BeSO₄!' },
   'BeO+H2SO4+heat': { res: 'BeSO4', fx: 'fx-smoke', msg: 'Амфотерный оксид BeO прореагировал с кислотой при нагревании!' },
   'BeO+SO3+heat': { res: 'BeSO4', fx: 'fx-flash', msg: 'Соединение амфотерного и кислотного оксидов дало сульфат бериллия!' },
-  'Be+H2SO4+cold': { res: 'BeSO4', fx: 'fx-smoke', msg: 'Бериллий вытеснил водород из серной кислоты — получен BeSO₄.' },
+  'Be+H2SO4+cold': { res: 'BeSO4', gas: ['H'], fx: 'fx-smoke', msg: 'Бериллий вытеснил водород H₂↑ из серной кислоты — получен BeSO₄, газ на складе!' },
   'H2SO4+NH3+cold': { res: '(NH4)2SO4', fx: 'fx-smoke', msg: 'Аммиак присоединил протон кислоты — образовался сульфат аммония!' },
 
   // 4. Соли: НИТРАТЫ
   'HNO3+LiOH+cold': { res: 'LiNO3', fx: 'fx-flash', msg: 'Реакция нейтрализации! Образовался нитрат лития LiNO₃.' },
   'HNO3+Li2O+cold': { res: 'LiNO3', fx: 'fx-smoke', msg: 'Основный оксид лития прореагировал с азотной кислотой!' },
   'Li2O+N2O5+cold': { res: 'LiNO3', fx: 'fx-flash', msg: 'Основный и высший кислотный оксиды образовали нитрат лития!' },
-  'HNO3+Li+cold': { res: 'LiNO3', fx: 'fx-flash', msg: 'Литий прореагировал с азотной кислотой с образованием LiNO₃.' },
+  'HNO3+Li+cold': { res: 'LiNO3', gas: ['N2O'], fx: 'fx-flash', msg: 'Литий прореагировал с азотной кислотой! Получен LiNO₃, а газ N₂O↑ уловила вытяжка!' },
   'HNO3+NaOH+cold': { res: 'NaNO3', fx: 'fx-flash', msg: 'Реакция нейтрализации! Получена натриевая селитра NaNO₃.' },
   'HNO3+Na2O+cold': { res: 'NaNO3', fx: 'fx-smoke', msg: 'Оксид натрия растворился в азотной кислоте с образованием NaNO₃.' },
   'N2O5+Na2O+cold': { res: 'NaNO3', fx: 'fx-flash', msg: 'Оксиды натрия и азота (V) соединились в нитрат натрия!' },
-  'HNO3+Na+cold': { res: 'NaNO3', fx: 'fx-flash', msg: 'Натрий прореагировал с азотной кислотой с образованием NaNO₃.' },
+  'HNO3+Na+cold': { res: 'NaNO3', gas: ['N2O'], fx: 'fx-flash', msg: 'Натрий прореагировал с азотной кислотой! Получен NaNO₃, а газ N₂O↑ ушёл в вытяжку!' },
   'Be(OH)2+HNO3+cold': { res: 'Be(NO3)2', fx: 'fx-smoke', msg: 'Гидроксид бериллия растворился в азотной кислоте — получен Be(NO₃)₂!' },
   'BeO+HNO3+heat': { res: 'Be(NO3)2', fx: 'fx-smoke', msg: 'Оксид бериллия прореагировал с азотной кислотой при нагревании!' },
   'BeO+N2O5+heat': { res: 'Be(NO3)2', fx: 'fx-flash', msg: 'Сплавление оксидов дало нитрат бериллия Be(NO₃)₂!' },
-  'Be+HNO3+cold': { res: 'Be(NO3)2', fx: 'fx-smoke', msg: 'Бериллий прореагировал с азотной кислотой с образованием Be(NO₃)₂.' },
+  'Be+HNO3+cold': { res: 'Be(NO3)2', gas: ['NO2'], fx: 'fx-smoke', msg: 'Бериллий прореагировал с азотной кислотой! Получен Be(NO₃)₂, а бурый газ NO₂↑ ушёл в вытяжку!' },
   'HNO3+NH3+cold': { res: 'NH4NO3', fx: 'fx-smoke', msg: 'Белый дым! Аммиак и азотная кислота образовали аммиачную селитру NH₄NO₃.' },
 
   // 5. Соли: НИТРИТЫ И СУЛЬФИТЫ
@@ -933,27 +1136,152 @@ var recipes = {
   'Be+S+heat': { res: 'BeS', fx: 'fx-flash', msg: 'При нагревании порошок бериллия соединился с серой — получен сульфид BeS!' },
   'H2S+NH3+cold': { res: '(NH4)2S', fx: 'fx-smoke', msg: 'Сероводород и аммиак образовали сульфид аммония (NH₄)₂S!' },
 
-  // 7. Реакции обмена с выделением газа (газ уходит в вытяжку на склад!)
-  'H2SO4+Na2SO3+cold': { res: 'Na2SO4', gas: 'SO2', fx: 'fx-smoke', msg: 'Реакция обмена! Образовался сульфат натрия, а неустойчивая H₂SO₃ распалась с выделением SO₂↑!' },
-  'H2SO4+Li2SO3+cold': { res: 'Li2SO4', gas: 'SO2', fx: 'fx-smoke', msg: 'Реакция обмена! Получен сульфат лития, а выделившийся сернистый газ SO₂↑ захвачен вытяжкой!' },
-  '(NH4)2SO3+H2SO4+cold': { res: '(NH4)2SO4', gas: 'SO2', fx: 'fx-smoke', msg: 'Серная кислота вытеснила слабую H₂SO₃ — в пробирке сульфат аммония, газ SO₂↑ ушёл в вытяжку!' },
-  'HNO3+Na2SO3+cold': { res: 'NaNO3', gas: 'SO2', fx: 'fx-smoke', msg: 'Реакция обмена! Получен нитрат натрия, а сернистый газ SO₂↑ перехвачен вытяжкой!' },
-  'HNO3+Li2SO3+cold': { res: 'LiNO3', gas: 'SO2', fx: 'fx-smoke', msg: 'Реакция обмена! Получен нитрат лития, а сернистый газ SO₂↑ перехвачен вытяжкой!' },
+  // 7. Реакции обмена с выделением газа
+  'H2SO4+Na2SO3+cold': { res: 'Na2SO4', gas: ['SO2'], fx: 'fx-smoke', msg: 'Реакция обмена! Образовался сульфат натрия, а неустойчивая H₂SO₃ распалась с выделением SO₂↑!' },
+  'H2SO4+Li2SO3+cold': { res: 'Li2SO4', gas: ['SO2'], fx: 'fx-smoke', msg: 'Реакция обмена! Получен сульфат лития, а выделившийся сернистый газ SO₂↑ захвачен вытяжкой!' },
+  '(NH4)2SO3+H2SO4+cold': { res: '(NH4)2SO4', gas: ['SO2'], fx: 'fx-smoke', msg: 'Серная кислота вытеснила слабую H₂SO₃ — в пробирке сульфат аммония, газ SO₂↑ ушёл в вытяжку!' },
+  'HNO3+Na2SO3+cold': { res: 'NaNO3', gas: ['SO2'], fx: 'fx-smoke', msg: 'Реакция обмена! Получен нитрат натрия, а сернистый газ SO₂↑ перехвачен вытяжкой!' },
+  'HNO3+Li2SO3+cold': { res: 'LiNO3', gas: ['SO2'], fx: 'fx-smoke', msg: 'Реакция обмена! Получен нитрат лития, а сернистый газ SO₂↑ перехвачен вытяжкой!' },
 
-  'H2SO4+Na2S+cold': { res: 'Na2SO4', gas: 'H2S', fx: 'fx-smoke', msg: 'Реакция обмена! Образовался сульфат натрия, а ядовитый газ сероводород H₂S↑ уловила вытяжка!' },
-  'H2SO4+Li2S+cold': { res: 'Li2SO4', gas: 'H2S', fx: 'fx-smoke', msg: 'Реакция обмена! Образовался сульфат лития, а газ сероводород H₂S↑ отправлен на склад!' },
+  'H2SO4+Na2S+cold': { res: 'Na2SO4', gas: ['H2S'], fx: 'fx-smoke', msg: 'Реакция обмена! Образовался сульфат натрия, а ядовитый газ сероводород H₂S↑ уловила вытяжка!' },
+  'H2SO4+Li2S+cold': { res: 'Li2SO4', gas: ['H2S'], fx: 'fx-smoke', msg: 'Реакция обмена! Образовался сульфат лития, а газ сероводород H₂S↑ отправлен на склад!' },
 
-  'NH4NO3+NaOH+heat': { res: 'NaNO3', gas: 'NH3', fx: 'fx-smoke', msg: 'Качественная реакция на ион аммония! Получен нитрат натрия, а резкий газ аммиак NH₃↑ ушёл в вытяжку!' },
-  'LiOH+NH4NO3+heat': { res: 'LiNO3', gas: 'NH3', fx: 'fx-smoke', msg: 'При нагревании щёлочь вытеснила аммиак NH₃↑ (ушёл в вытяжку), в пробирке нитрат лития!' },
-  '(NH4)2SO4+NaOH+heat': { res: 'Na2SO4', gas: 'NH3', fx: 'fx-smoke', msg: 'Щёлочь вытеснила аммиак NH₃↑ (захвачен вытяжкой), в пробирке остался сульфат натрия!' },
-  '(NH4)2SO4+LiOH+heat': { res: 'Li2SO4', gas: 'NH3', fx: 'fx-smoke', msg: 'Щёлочь вытеснила аммиак NH₃↑ (захвачен вытяжкой), в пробирке остался сульфат лития!' }
+  'NH4NO3+NaOH+heat': { res: 'NaNO3', gas: ['NH3'], fx: 'fx-smoke', msg: 'Качественная реакция на ион аммония! Получен нитрат натрия, а резкий газ аммиак NH₃↑ ушёл в вытяжку!' },
+  'LiOH+NH4NO3+heat': { res: 'LiNO3', gas: ['NH3'], fx: 'fx-smoke', msg: 'При нагревании щёлочь вытеснила аммиак NH₃↑ (ушёл в вытяжку), в пробирке нитрат лития!' },
+  '(NH4)2SO4+NaOH+heat': { res: 'Na2SO4', gas: ['NH3'], fx: 'fx-smoke', msg: 'Щёлочь вытеснила аммиак NH₃↑ (захвачен вытяжкой), в пробирке остался сульфат натрия!' },
+  '(NH4)2SO4+LiOH+heat': { res: 'Li2SO4', gas: ['NH3'], fx: 'fx-smoke', msg: 'Щёлочь вытеснила аммиак NH₃↑ (захвачен вытяжкой), в пробирке остался сульфат лития!' },
+
+  // === ОБНОВЛЕНИЕ v2.1 «ДРАГОЦЕННОЕ»: РЕАКЦИИ ===
+  // 8. Углерод, его оксиды и карбонаты
+  'C+O+heat': { res: 'CO2', fx: 'fx-flash', msg: 'Углерод сгорел в избытке кислорода с образованием углекислого газа CO₂!' },
+  'C+CO2+heat': { res: 'CO', fx: 'fx-smoke', msg: 'При прокаливании угля с CO₂ образовался ядовитый угарный газ CO!' },
+  'CO+O+heat': { res: 'CO2', fx: 'fx-flash', msg: 'Угарный газ сгорел голубоватым пламенем с образованием CO₂!' },
+  'CO2+H2O+cold': { res: 'H2CO3', fx: 'fx-smoke', msg: 'Углекислый газ частично растворился в воде с образованием слабой угольной кислоты H₂CO₃.' },
+  'CO2+NaOH+cold': { res: 'Na2CO3', fx: 'fx-smoke', msg: 'Щёлочь поглотила углекислый газ — образовался карбонат натрия Na₂CO₃!' },
+  'CO2+LiOH+cold': { res: 'Li2CO3', fx: 'fx-smoke', msg: 'Щёлочь поглотила CO₂ — образовался карбонат лития Li₂CO₃!' },
+  'H2CO3+NaOH+cold': { res: 'Na2CO3', fx: 'fx-smoke', msg: 'Реакция нейтрализации! Получена кальцинированная сода Na₂CO₃.' },
+  'H2CO3+LiOH+cold': { res: 'Li2CO3', fx: 'fx-smoke', msg: 'Реакция нейтрализации! Образовался карбонат лития Li₂CO₃.' },
+  'Na2O+CO2+heat': { res: 'Na2CO3', fx: 'fx-smoke', msg: 'Основный и кислотный оксиды соединились в карбонат натрия!' },
+  'Li2O+CO2+heat': { res: 'Li2CO3', fx: 'fx-smoke', msg: 'Оксид лития поглотил CO₂ с образованием карбоната лития!' },
+  'H2SO4+Na2CO3+cold': { res: 'Na2SO4', gas: ['CO2'], fx: 'fx-smoke', msg: 'Бурное вскипание! Сильная кислота вытеснила углекислый газ CO₂↑ (ушёл в вытяжку)!' },
+  'HNO3+Na2CO3+cold': { res: 'NaNO3', gas: ['CO2'], fx: 'fx-smoke', msg: 'Реакция обмена! Получен нитрат натрия, а углекислый газ CO₂↑ захвачен вытяжкой!' },
+
+  // 9. Оксиды металлов (Fe, Cu, Ag, Au) и пирометаллургия (восстановление)
+  'Fe+O+heat': { res: 'Fe3O4', fx: 'fx-flash', msg: 'Железо сгорело в кислороде с образованием смешанного оксида — железной окалины Fe₃O₄!' },
+  'FeO+O+heat': { res: 'Fe2O3', fx: 'fx-smoke', msg: 'Оксид железа (II) доокислился при нагревании до бурого оксида Fe₂O₃!' },
+  'Fe+Fe2O3+heat': { res: 'FeO', fx: 'fx-smoke', msg: 'Спекание железа с Fe₂O₃ дало чистый оксид железа (II) FeO!' },
+  'Cu+O+heat': { res: 'CuO', fx: 'fx-smoke', msg: 'При нагревании медь покрылась чёрным налётом оксида меди (II) CuO!' },
+  'Cu+CuO+heat': { res: 'Cu2O', fx: 'fx-smoke', msg: 'При прокаливании меди с CuO образовался красный оксид меди (I) Cu₂O!' },
+  'Ag+O+heat': { res: 'Ag2O', fx: 'fx-smoke', msg: 'В жёстких условиях серебро окислилось до тёмно-бурого оксида Ag₂O!' },
+  'Au+O+heat': { res: 'Au2O3', fx: 'fx-flash', msg: 'Редчайший синтез! В особых условиях получено неустойчивое соединение — оксид золота (III) Au₂O₃!' },
+
+  // Восстановление чистых металлов (углём, CO и водородом)
+  'C+FeO+heat': { res: 'Fe', gas: ['CO'], fx: 'fx-flash', msg: 'Углерод восстановил чистое железо Fe из оксида! Угарный газ CO↑ ушёл в вытяжку.' },
+  'C+Fe2O3+heat': { res: 'Fe', gas: ['CO2'], fx: 'fx-flash', msg: 'Доменный процесс! Углерод восстановил железо Fe, а газ CO₂↑ захвачен вытяжкой!' },
+  'CO+Fe2O3+heat': { res: 'Fe', gas: ['CO2'], fx: 'fx-flash', msg: 'Угарный газ восстановил железо из руды Fe₂O₃! Газ CO₂↑ ушёл в вытяжку.' },
+  'Fe2O3+H+heat': { res: 'Fe', gas: ['H2O'], fx: 'fx-smoke', msg: 'Водород восстановил чистое железо Fe! Водяной пар H₂O↑ уловила вытяжка.' },
+  'C+CuO+heat': { res: 'Cu', gas: ['CO2'], fx: 'fx-flash', msg: 'Уголь восстановил красную медь Cu из чёрного оксида! Газ CO₂↑ ушёл в вытяжку.' },
+  'CO+CuO+heat': { res: 'Cu', gas: ['CO2'], fx: 'fx-flash', msg: 'Угарный газ восстановил чистую медь Cu! Газ CO₂↑ захвачен вытяжкой.' },
+  'CuO+H+heat': { res: 'Cu', gas: ['H2O'], fx: 'fx-smoke', msg: 'Водород восстановил чистую медь Cu! Водяной пар H₂O↑ ушёл в вытяжку.' },
+
+  // 10. Сульфиды металлов
+  'Fe+S+heat': { res: 'FeS', fx: 'fx-flash', msg: 'При нагревании железо соединилось с серой — получен чёрный сульфид железа (II) FeS!' },
+  'Cu+S+heat': { res: 'CuS', fx: 'fx-flash', msg: 'При нагревании медь прореагировала с серой с образованием чёрного CuS!' },
+  'Ag+H2S+cold': { res: 'Ag2S', gas: ['H'], fx: 'fx-smoke', msg: 'Серебро почернело от сероводорода! Образовался сульфид Ag₂S, а H₂↑ ушёл в вытяжку.' },
+  'Ag+S+heat': { res: 'Ag2S', fx: 'fx-smoke', msg: 'При нагревании серебро соединилось с серой — получен чёрный сульфид Ag₂S!' },
+  'Au+S+heat': { res: 'Au2S3', fx: 'fx-smoke', msg: 'При нагревании золото образовало редкий тёмно-бурый сульфид золота (III) Au₂S₃!' },
+
+  // 11. Соли железа, меди, серебра и золота (кислоты + металлы / оксиды / гидроксиды)
+  'Fe+H2SO4+cold': { res: 'FeSO4', gas: ['H'], fx: 'fx-smoke', msg: 'Железо вытеснило водород H₂↑ (ушёл в вытяжку) из разбавленной кислоты — получен сульфат железа (II)!' },
+  'Fe+H2SO4+heat': { res: 'Fe2(SO4)3', gas: ['SO2'], fx: 'fx-smoke', msg: 'Ловушка ЕГЭ! Горячая концентрированная H₂SO₄ окисляет железо до степени +3 с выделением SO₂↑!' },
+  'FeO+H2SO4+cold': { res: 'FeSO4', fx: 'fx-smoke', msg: 'Основный оксид FeO растворился в кислоте с образованием FeSO₄!' },
+  'Fe2O3+H2SO4+cold': { res: 'Fe2(SO4)3', fx: 'fx-smoke', msg: 'Оксид железа (III) прореагировал с серной кислотой — получен Fe₂(SO₄)₃!' },
+  'Fe(OH)2+H2SO4+cold': { res: 'FeSO4', fx: 'fx-smoke', msg: 'Гидроксид железа (II) растворился в серной кислоте с образованием FeSO₄!' },
+  'Fe(OH)3+H2SO4+cold': { res: 'Fe2(SO4)3', fx: 'fx-smoke', msg: 'Бурый осадок Fe(OH)₃ растворился в серной кислоте — получен Fe₂(SO₄)₃!' },
+
+  'Fe+HNO3+cold': { res: 'Fe(NO3)3', gas: ['NO2'], fx: 'fx-smoke', msg: 'Азотная кислота окислила железо до степени +3! Получен Fe(NO₃)₃, а бурый газ NO₂↑ ушёл в вытяжку!' },
+  'FeO+HNO3+cold': { res: 'Fe(NO3)3', gas: ['NO2'], fx: 'fx-smoke', msg: 'Азотная кислота окислила Fe(II) до Fe(III)! Получен Fe(NO₃)₃, а газ NO₂↑ ушёл в вытяжку.' },
+  'Fe2O3+HNO3+cold': { res: 'Fe(NO3)3', fx: 'fx-smoke', msg: 'Оксид железа (III) растворился в азотной кислоте — получен нитрат железа (III)!' },
+  'Fe(OH)3+HNO3+cold': { res: 'Fe(NO3)3', fx: 'fx-smoke', msg: 'Гидроксид железа (III) растворился в азотной кислоте с образованием Fe(NO₃)₃!' },
+  'Fe(OH)2+HNO3+cold': { res: 'Fe(NO3)3', gas: ['NO2'], fx: 'fx-smoke', msg: 'ОВР! Азотная кислота окислила Fe(OH)₂ до нитрата железа (III), выделился бурый газ NO₂↑!' },
+
+  // Медь, серебро и золото с кислотами (не вытесняют водород!)
+  'Cu+H2SO4+heat': { res: 'CuSO4', gas: ['SO2'], fx: 'fx-smoke', msg: 'Медь растворилась в горячей концентрированной H₂SO₄! Получен медный купорос, а газ SO₂↑ ушёл в вытяжку!' },
+  'CuO+H2SO4+cold': { res: 'CuSO4', fx: 'fx-smoke', msg: 'Чёрный оксид меди растворился в кислоте — образовался голубой раствор CuSO₄!' },
+  'Cu(OH)2+H2SO4+cold': { res: 'CuSO4', fx: 'fx-smoke', msg: 'Голубой осадок Cu(OH)₂ растворился в серной кислоте с образованием CuSO₄!' },
+  'Cu+HNO3+cold': { res: 'Cu(NO3)2', gas: ['NO2'], fx: 'fx-smoke', msg: 'Медь растворилась в азотной кислоте! Получен нитрат меди (II), а бурый «лисий хвост» NO₂↑ ушёл в вытяжку!' },
+  'CuO+HNO3+cold': { res: 'Cu(NO3)2', fx: 'fx-smoke', msg: 'Оксид меди (II) растворился в азотной кислоте с образованием Cu(NO₃)₂!' },
+  'Cu(OH)2+HNO3+cold': { res: 'Cu(NO3)2', fx: 'fx-smoke', msg: 'Гидроксид меди (II) растворился в азотной кислоте с образованием Cu(NO₃)₂!' },
+
+  'Ag+H2SO4+heat': { res: 'Ag2SO4', gas: ['SO2'], fx: 'fx-smoke', msg: 'Серебро прореагировало с горячей H₂SO₄! Получен сульфат серебра, а газ SO₂↑ ушёл в вытяжку!' },
+  'Ag+HNO3+cold': { res: 'AgNO3', gas: ['NO2'], fx: 'fx-smoke', msg: 'Серебро растворилось в азотной кислоте! Получен ляпис AgNO₃, а бурый газ NO₂↑ ушёл в вытяжку!' },
+  'Ag2O+HNO3+cold': { res: 'AgNO3', fx: 'fx-smoke', msg: 'Оксид серебра растворился в азотной кислоте с образованием AgNO₃!' },
+
+  // Золото растворяется только в смеси концентрированных HNO3 и H2SO4 при нагревании!
+  'Au+HNO3+heat': { res: 'Au(NO3)3', gas: ['NO2'], fx: 'fx-flash', msg: 'Экстремальное окисление при нагревании! Золото растворилось с образованием редкого Au(NO₃)₃, газ NO₂↑ на складе!' },
+
+  // 12. Реакции обмена с образованием осадков (нужно фильтровать через Воронку!)
+  'FeSO4+NaOH+cold': { split: ['Fe(OH)2', 'Na2SO4'], fx: 'fx-smoke', msg: 'Выпал серо-зелёный осадок Fe(OH)₂ в растворе Na₂SO₄! Отфильтруй смесь через «🧪 Воронку»!' },
+  'Fe2(SO4)3+NaOH+cold': { split: ['Fe(OH)3', 'Na2SO4'], fx: 'fx-smoke', msg: 'Выпал бурый осадок Fe(OH)₃ в растворе Na₂SO₄! Отфильтруй смесь через «🧪 Воронку»!' },
+  'Fe(NO3)3+NaOH+cold': { split: ['Fe(OH)3', 'NaNO3'], fx: 'fx-smoke', msg: 'Выпал бурый осадок Fe(OH)₃ в растворе NaNO₃! Отфильтруй смесь через «🧪 Воронку»!' },
+  'FeSO4+Na2CO3+cold': { split: ['FeCO3', 'Na2SO4'], fx: 'fx-smoke', msg: 'Реакция обмена! Выпал осадок карбоната железа (II) FeCO₃ в растворе Na₂SO₄. Используй «🧪 Воронку»!' },
+
+  'CuSO4+NaOH+cold': { split: ['Cu(OH)2', 'Na2SO4'], fx: 'fx-smoke', msg: 'Качественная реакция! Выпал ярко-голубой осадок Cu(OH)₂ в растворе Na₂SO₄. Отфильтруй через «🧪 Воронку»!' },
+  'Cu(NO3)2+NaOH+cold': { split: ['Cu(OH)2', 'NaNO3'], fx: 'fx-smoke', msg: 'Выпал ярко-голубой осадок Cu(OH)₂ в растворе NaNO₃! Отфильтруй смесь через «🧪 Воронку»!' },
+  'CuSO4+H2S+cold': { split: ['CuS', 'H2SO4'], fx: 'fx-smoke', msg: 'Ловушка ЕГЭ! Выпал чёрный осадок CuS, нерастворимый в образовавшейся серной кислоте! Раздели через «🧪 Воронку»!' },
+
+  'AgNO3+NaOH+cold': { split: ['Ag2O', 'NaNO3'], fx: 'fx-smoke', msg: 'Ловушка ЕГЭ! Неустойчивый AgOH сразу разложился на тёмно-бурый осадок Ag₂O и воду в растворе NaNO₃! Отфильтруй!' },
+  'AgNO3+Na2CO3+cold': { split: ['Ag2CO3', 'NaNO3'], fx: 'fx-smoke', msg: 'Выпал желтоватый осадок Ag₂CO₃ в растворе NaNO₃! Раздели смесь через «🧪 Воронку»!' },
+  'AgNO3+H2S+cold': { split: ['Ag2S', 'HNO3'], fx: 'fx-smoke', msg: 'Выпал чёрный осадок Ag₂S в азотной кислоте! Раздели осадок и кислоту через «🧪 Воронку»!' },
+
+  // Вытеснение менее активных металлов (ряд активности!)
+  'CuSO4+Fe+cold': { split: ['Cu', 'FeSO4'], fx: 'fx-smoke', msg: 'Железо вытеснило красную медь Cu в осадок! В растворе остался FeSO₄. Раздели через «🧪 Воронку»!' },
+  'AgNO3+Cu+cold': { split: ['Ag', 'Cu(NO3)2'], fx: 'fx-smoke', msg: 'Медь вытеснила кристаллы чистого серебра Ag в осадок, а раствор стал голубым от Cu(NO₃)₂! Отфильтруй!' }
 };
+  
 
 // Разложение нестабильных соединений при нагревании на спиртовке (1 вещество в пробирке №3)
 var decomp = {
-  'H2SO3': { res: 'H2O', gas: 'SO2', fx: 'fx-smoke', msg: 'При нагревании слабая сернистая кислота H₂SO₃ распалась на воду H₂O и сернистый газ SO₂↑!' },
-  'HNO2': { res: 'HNO3', gas: 'NO', fx: 'fx-smoke', msg: 'При нагревании азотистая кислота диспропорционировала на азотную кислоту HNO₃ и газ NO↑!' },
-  'NH4NO2': { res: 'H2O', gas: 'N', fx: 'fx-flash', msg: 'Термическое разложение нитрита аммония! В пробирке осталась вода H₂O, а газ азот N₂↑ ушёл в вытяжку!' }
+  // Кислоты и оксиды
+  'H2SO3': { res: 'H2O', gas: ['SO2'], fx: 'fx-smoke', msg: 'При нагревании слабая сернистая кислота H₂SO₃ распалась на воду H₂O и сернистый газ SO₂↑!' },
+  'HNO2': { res: 'HNO3', gas: ['NO'], fx: 'fx-smoke', msg: 'При нагревании азотистая кислота диспропорционировала на азотную кислоту HNO₃ и газ NO↑!' },
+  'HNO3': { res: 'H2O', gas: ['NO2', 'O'], fx: 'fx-smoke', msg: 'Концентрированная азотная кислота разложилась! В пробирке осталась вода H₂O, а газы NO₂↑ и O₂↑ ушли в вытяжку!' },
+  'N2O3': { res: 'NO', gas: ['NO2'], fx: 'fx-smoke', msg: 'Неустойчивый оксид N₂O₃ при нагревании распался на NO и бурый газ NO₂↑!' },
+  'N2O5': { res: 'NO2', gas: ['O'], fx: 'fx-flash', msg: 'Высший оксид N₂O₅ разложился при нагревании на бурый газ NO₂ и кислород O₂↑!' },
+
+  // Гидроксиды и летучие водородные соединения
+  'Be(OH)2': { res: 'BeO', gas: ['H2O'], fx: 'fx-smoke', msg: 'Нерастворимый гидроксид бериллия разложился при нагревании на оксид BeO и водяной пар H₂O↑!' },
+  'H2S': { res: 'S', gas: ['H'], fx: 'fx-smoke', msg: 'При сильном нагревании сероводород распался на серу S и водород H₂↑!' },
+  'NH3': { res: 'N', gas: ['H'], fx: 'fx-smoke', msg: 'Термическое разложение аммиака! Образовались азот N₂ и водород H₂↑!' },
+
+  // Нитраты (разложение зависит от активности катиона!)
+  'LiNO3': { res: 'LiNO2', gas: ['O'], fx: 'fx-smoke', msg: 'Нитрат щелочного металла разложился на нитрит лития LiNO₂ и кислород O₂↑!' },
+  'NaNO3': { res: 'NaNO2', gas: ['O'], fx: 'fx-smoke', msg: 'Нитрат щелочного металла разложился на нитрит натрия NaNO₂ и кислород O₂↑!' },
+  'Be(NO3)2': { res: 'BeO', gas: ['NO2', 'O'], fx: 'fx-flash', msg: 'Нитрат бериллия разложился! В пробирке остался оксид BeO, а оба газа (NO₂↑ и O₂↑) захвачены вытяжкой!' },
+  'NH4NO3': { res: 'H2O', gas: ['N2O'], fx: 'fx-flash', msg: 'При нагревании нитрат аммония разложился на воду H₂O и «веселящий газ» N₂O↑!' },
+
+  // Неустойчивые соли аммония
+  'NH4NO2': { res: 'H2O', gas: ['N'], fx: 'fx-flash', msg: 'Термическое разложение нитрита аммония! В пробирке осталась вода H₂O, а газ азот N₂↑ ушёл в вытяжку!' },
+  '(NH4)2SO3': { res: 'H2O', gas: ['NH3', 'SO2'], fx: 'fx-smoke', msg: 'Сульфит аммония распался! В пробирке осталась вода H₂O, а оба газа (NH₃↑ и SO₂↑) ушли в вытяжку!' },
+  '(NH4)2S': { res: 'NH3', gas: ['H2S'], fx: 'fx-smoke', msg: 'Сульфид аммония разложился при нагревании на аммиак NH₃ и сероводород H₂S↑ (захвачен вытяжкой)!' },
+
+  // === ОБНОВЛЕНИЕ v2.1 «ДРАГОЦЕННОЕ»: РАЗЛОЖЕНИЕ ===
+  'H2CO3': { res: 'H2O', gas: ['CO2'], fx: 'fx-smoke', msg: 'Неустойчивая угольная кислота распалась на воду H₂O и углекислый газ CO₂↑!' },
+  'Fe(OH)2': { res: 'FeO', gas: ['H2O'], fx: 'fx-smoke', msg: 'Нерастворимый гидроксид железа (II) разложился на чёрный FeO и водяной пар H₂O↑!' },
+  'Fe(OH)3': { res: 'Fe2O3', gas: ['H2O'], fx: 'fx-smoke', msg: 'Бурый осадок Fe(OH)₃ разложился при нагревании на оксид Fe₂O₃ и пар H₂O↑!' },
+  'Cu(OH)2': { res: 'CuO', gas: ['H2O'], fx: 'fx-smoke', msg: 'Голубой гидроксид меди (II) почернел — образовался CuO, а водяной пар H₂O↑ ушёл в вытяжку!' },
+  'FeCO3': { res: 'FeO', gas: ['CO2'], fx: 'fx-smoke', msg: 'Карбонат железа (II) разложился при прокаливании на оксид FeO и газ CO₂↑!' },
+
+  // Оксиды благородных металлов распадаются до чистого металла!
+  'Ag2O': { res: 'Ag', gas: ['O'], fx: 'fx-flash', msg: 'Оксид серебра разложился при нагревании на чистое металлическое серебро Ag и кислород O₂↑!' },
+  'Au2O3': { res: 'Au', gas: ['O'], fx: 'fx-flash', msg: 'Неустойчивый оксид золота (III) распался на чистое золото Au и кислород O₂↑!' },
+
+  // Нитраты (средняя активность -> оксид + NO2 + O2; после Cu -> металл + NO2 + O2!)
+  'Fe(NO3)2': { res: 'Fe2O3', gas: ['NO2', 'O'], fx: 'fx-flash', msg: 'Нитрат железа (II) разложился с окислением до бурого оксида Fe₂O₃, а газы NO₂↑ и O₂↑ ушли в вытяжку!' },
+  'Fe(NO3)3': { res: 'Fe2O3', gas: ['NO2', 'O'], fx: 'fx-flash', msg: 'Нитрат железа (III) разложился на оксид Fe₂O₃, бурый газ NO₂↑ и кислород O₂↑ (в вытяжке)!' },
+  'Cu(NO3)2': { res: 'CuO', gas: ['NO2', 'O'], fx: 'fx-flash', msg: 'Нитрат меди (II) разложился на чёрный оксид CuO, бурый газ NO₂↑ и кислород O₂↑!' },
+  'AgNO3': { res: 'Ag', gas: ['NO2', 'O'], fx: 'fx-flash', msg: 'Нитрат серебра (металл после Cu!) разложился до чистого серебра Ag, а газы NO₂↑ и O₂↑ ушли в вытяжку!' },
+  'Au(NO3)3': { res: 'Au', gas: ['NO2', 'O'], fx: 'fx-flash', msg: 'Нитрат золота разложился при нагревании до чистого золота Au, а газы NO₂↑ и O₂↑ уловила вытяжка!' }
 };
 
 var atoms = {
@@ -1024,6 +1352,21 @@ var atoms = {
   }},
   'Ar': { z: 18, name: 'Аргон',    sh: '2,8,8', cfg: '1s² 2s² 2p⁶ 3s² 3p⁶', vals: {
     '0 (инертный газ)': { cfg: '1s² 2s² 2p⁶ 3s² 3p⁶', orbs: '1s:2|2s:2|2p:6|3s:2|3p:6' }
+  }},
+   'Fe': { z: 26, name: 'Железо',   sh: '2,8,14,2',     cfg: '[Ar] 3d⁶ 4s²', vals: {
+    'II (основн.)':  { cfg: '[Ar] 3d⁶ 4s²', orbs: '3d:6|4s:2' },
+    'III (устойч.)': { cfg: '[Ar] 3d⁵ 4s² 4p¹', orbs: '3d:5|4s:2|4p:1' }
+  }},
+  'Cu': { z: 29, name: 'Медь',     sh: '2,8,18,1',     cfg: '[Ar] 3d¹⁰ 4s¹ (проскок e⁻)', vals: {
+    'I (основн.)':   { cfg: '[Ar] 3d¹⁰ 4s¹', orbs: '3d:10|4s:1' },
+    'II (типичная)': { cfg: '[Ar] 3d⁹ 4s¹ 4p¹', orbs: '3d:9|4s:1|4p:1' }
+  }},
+  'Ag': { z: 47, name: 'Серебро',  sh: '2,8,18,18,1',  cfg: '[Kr] 4d¹⁰ 5s¹ (проскок e⁻)', vals: {
+    'I (основн.)':   { cfg: '[Kr] 4d¹⁰ 5s¹', orbs: '4d:10|5s:1' }
+  }},
+  'Au': { z: 79, name: 'Золото',   sh: '2,8,18,32,18,1', cfg: '[Xe] 4f¹⁴ 5d¹⁰ 6s¹ (проскок e⁻)', vals: {
+    'I':             { cfg: '[Xe] 4f¹⁴ 5d¹⁰ 6s¹', orbs: '5d:10|6s:1' },
+    'III (типичная)':{ cfg: '[Xe] 4f¹⁴ 5d⁸ 6s¹ 6p²', orbs: '5d:8|6s:1|6p:2' }
   }}
 };
 
@@ -1054,14 +1397,19 @@ var sellers = [
     gearQuotes: ['«Защита должна быть безупречной. Никаких полумер в лаборатории!»', '«Надень это. В моём деле любая капля на кожу — непростительная ошибка.»']
   },
   {
-    name: 'Коч Братан', weight: 3, rare: true,
-    quotes: ['«О, братан, заходи! Для тебя самый мощный реактив от сердца отрываю!»', '«Коч Братан плохого не посоветует — бери, щас такую реакцию замутим!»', '«Ультраредкий подгон от Коч Братана! С этим элементом любая задача на изи.»'],
-    gearQuotes: ['«О, бро, экип по красоте! В таком прикиде хоть в жерло вулкана лезь!»', '«От души подгоняю броню от Коч Братана — руки-базуки под надёжной защитой!»']
+    name: 'Гейл Беттикер', weight: 2.9, rare: true,
+    quotes: ['«Я сварил идеальный кофе, а теперь помогу тебе с идеальным синтезом!»', '«Чистота образца проверена по всем канонам — мистер Вайт бы одобрил.»', '«Какая прекрасная лаборатория! Держи этот реактив, он безупречен.»'],
+    gearQuotes: ['«О, техника безопасности — это святое! Ни одна капля не испортит наш эксперимент.»', '«Отличный выбор СИЗ! В таких очках и перчатках работать одно удовольствие.»']
   },
   {
     name: 'Джесси Пинкман', weight: 2, rare: true,
     quotes: ['«Йоу, мистер Уайт! Смотри, какую штуку я достал! Наука, бич!»', '«Да, мистер Уайт! Да, наука! Забирай, это лучший товар в Альбукерке!»'],
     gearQuotes: ['«Йоу, стиль просто огонь! Выглядишь как настоящий профи, мистер Уайт!»', '«Да, защита, бич! Теперь точно не обожжёшься, забирай!»']
+  },
+  {
+    name: 'Д. И. Менделеев', weight: 0.1, rare: true,
+    quotes: ['«Мне этот реактив сегодня во сне приснился — бери, юноша, великое открытие сделаешь!»', '«Порядок в Периодической таблице — порядок в твоей пробирке!»', '«Наука начинается там, где начинают измерять. Удачи в синтезе, коллега!»'],
+    gearQuotes: ['«Береги себя, молодой учёный! Великие открытия требуют ясного взора и целых рук.»', '«Одобряю сию защиту! В моей лаборатории без неё к реактивам не подходили.»']
   }
 ];
 
@@ -1073,7 +1421,9 @@ function pickSeller() {
 }
 function openOffer(el, cost) {
   pendingEl = el; pendingCost = cost;
-  var s = pickSeller(), q = s.quotes[Math.floor(Math.random() * s.quotes.length)];
+  var s = pickSeller();
+  checkSellerAch(s.name);
+  var q = s.quotes[Math.floor(Math.random() * s.quotes.length)];
   var badge = document.getElementById('seller-name');
   badge.innerText = 'Продавец: ' + s.name + (s.rare ? ' ⭐' : '');
   badge.className = s.rare ? 'seller-badge rare' : 'seller-badge';
@@ -1088,6 +1438,7 @@ function confirmBuy() { if (pendingEl) { buy(pendingEl, pendingCost); closeOffer
 function openGearOffer(slot, title, cost, maxDur) {
   pendingEl = null;
   var s = pickSeller();
+  checkSellerAch(s.name);
   var list = s.gearQuotes || s.quotes;
   var q = list[Math.floor(Math.random() * list.length)];
   var badge = document.getElementById('seller-name');
@@ -1114,9 +1465,12 @@ function inspectAtom(sym, valKey) {
   }
   document.getElementById('atom-shells').innerHTML = shHtml;
 
-  var boxMeta = {
+    var boxMeta = {
     '1s': { t: 's', b: 1 }, '2s': { t: 's', b: 1 }, '2p': { t: 'p', b: 3 },
-    '3s': { t: 's', b: 1 }, '3p': { t: 'p', b: 3 }, '3d': { t: 'd', b: 5 }
+    '3s': { t: 's', b: 1 }, '3p': { t: 'p', b: 3 }, '3d': { t: 'd', b: 5 },
+    '4s': { t: 's', b: 1 }, '4p': { t: 'p', b: 3 }, '4d': { t: 'd', b: 5 },
+    '5s': { t: 's', b: 1 }, '5d': { t: 'd', b: 5 },
+    '6s': { t: 's', b: 1 }, '6p': { t: 'p', b: 3 }
   };
 
   var activeCfg = a.cfg;
@@ -1517,14 +1871,25 @@ function checkReaction(tubeId) {
 }
 
 var hoodTimer = null;
-function captureGas(gasSym) {
-  inv[gasSym] = (inv[gasSym] || 0) + 1;
+function captureGas(gasData) {
+  var list = Array.isArray(gasData) ? gasData : [gasData];
+  var labels = [];
+  for (var i = 0; i < list.length; i++) {
+    var g = list[i];
+    if (!db[g]) continue;
+    inv[g] = (inv[g] || 0) + 1;
+    labels.push(db[g].name + ' (' + g + ')');
+  }
+  if (labels.length === 0) return;
+
   var banner = document.getElementById('hood-banner');
   if (!banner) return;
-  banner.innerText = '💨 Вытяжка захватила газ ' + db[gasSym].name + ' (' + gasSym + ') и отправила на Склад!';
+  banner.innerText = (labels.length > 1)
+    ? '💨 Вытяжка захватила газы: ' + labels.join(' и ') + ' — отправлены на Склад!'
+    : '💨 Вытяжка захватила газ ' + labels[0] + ' и отправила на Склад!';
   banner.classList.add('show');
   if (hoodTimer) clearTimeout(hoodTimer);
-  hoodTimer = setTimeout(function() { banner.classList.remove('show'); }, 4000);
+  hoodTimer = setTimeout(function() { banner.classList.remove('show'); }, 4500);
 }
 
 function checkDecomposition() {
@@ -1671,6 +2036,126 @@ function openUpdates() {
 function closeUpdates() {
   document.getElementById('updates-modal').className = 'modal-bg';
 }
+var unlockedAch = {};
+var achievementsList = [
+  {
+    id: 'meet_walter',
+    seller: 'Уолтер Вайт',
+    title: '«Say my name»',
+    desc: 'Встретить в магазине редкого поставщика Уолтера Вайта.',
+    money: 150,
+    items: { 'H2SO4': 1, 'Na': 2 },
+    rewardText: '+150 ₽, Серная кислота (1) и Натрий (2)'
+  },
+  {
+    id: 'meet_gale',
+    seller: 'Гейл Беттикер',
+    title: 'Идеальный кофе и синтез',
+    desc: 'Встретить в магазине редкого поставщика Гейла Беттикера.',
+    money: 200,
+    items: { 'HNO3': 1, 'Li': 2 },
+    rewardText: '+200 ₽, Азотная кислота (1) и Литий (2)'
+  },
+  {
+    id: 'meet_jesse',
+    seller: 'Джесси Пинкман',
+    title: 'Наука, бич!',
+    desc: 'Встретить в магазине редкого поставщика Джесси Пинкмана.',
+    money: 250,
+    items: { 'NH3': 2, 'Be': 2 },
+    rewardText: '+250 ₽, Аммиак (2) и Бериллий (2)'
+  },
+  {
+    id: 'meet_mendeleev',
+    seller: 'Д. И. Менделеев',
+    title: 'Вещий сон химика',
+    desc: 'Встретить в магазине легендарного Д. И. Менделеева (шанс 0.1%).',
+    money: 1000,
+    items: { 'H2SO4': 2, 'HNO3': 2, 'Na2O2': 2 },
+    rewardText: '+1000 ₽, Серная (2) и Азотная (2) кислоты, Пероксид натрия (2)'
+  }
+];
+
+function checkSellerAch(sellerName) {
+  for (var i = 0; i < achievementsList.length; i++) {
+    var a = achievementsList[i];
+    if (a.seller === sellerName && !unlockedAch[a.id]) {
+      unlockAchievement(a.id);
+    }
+  }
+}
+
+function unlockAchievement(id) {
+  if (unlockedAch[id]) return;
+  var ach = null;
+  for (var i = 0; i < achievementsList.length; i++) {
+    if (achievementsList[i].id === id) { ach = achievementsList[i]; break; }
+  }
+  if (!ach) return;
+
+  unlockedAch[id] = true;
+  money += ach.money;
+  for (var el in ach.items) {
+    if (db[el]) inv[el] = (inv[el] || 0) + ach.items[el];
+  }
+
+  document.getElementById('info').innerText = '📖 Справочник химика:\n🏆 ДОСТИЖЕНИЕ ОТКРЫТО: ' + ach.title + '!\nСекретная награда получена: ' + ach.rewardText + '.';
+  updateUI();
+}
+
+function openAchievements() {
+  closeMenu();
+  renderAchievementsUI();
+  document.getElementById('ach-modal').className = 'modal-bg open';
+}
+
+function closeAchievements() {
+  document.getElementById('ach-modal').className = 'modal-bg';
+}
+
+function renderAchievementsUI() {
+  var box = document.getElementById('ach-list');
+  var doneCount = 0;
+  for (var k = 0; k < achievementsList.length; k++) {
+    if (unlockedAch[achievementsList[k].id]) doneCount++;
+  }
+  var cntBadge = document.getElementById('ach-count');
+  if (cntBadge) cntBadge.innerText = doneCount + '/' + achievementsList.length;
+
+  if (!box) return;
+  box.innerHTML = '';
+
+  for (var i = 0; i < achievementsList.length; i++) {
+    var a = achievementsList[i];
+    var isDone = !!unlockedAch[a.id];
+
+    var row = document.createElement('div');
+    row.style.cssText = 'background:' + (isDone ? '#eefaf6' : '#f5f6fa') + '; border:2.5px solid #2d3436; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px;';
+
+    var left = document.createElement('div');
+    if (isDone) {
+      left.innerHTML = '<div style="font-weight:bold; font-size:14px; color:#2d3436;">🏆 ' + a.title + '</div>' +
+                       '<div style="font-size:12px; color:#636e72; margin-top:2px;">' + a.desc + '</div>' +
+                       '<div style="font-size:11px; color:#00b894; font-weight:bold; margin-top:4px;">🎁 Награда получена: ' + a.rewardText + '</div>';
+    } else {
+      left.innerHTML = '<div style="font-weight:bold; font-size:14px; color:#636e72;">🔒 ' + a.title + '</div>' +
+                       '<div style="font-size:12px; color:#636e72; margin-top:2px;">' + a.desc + '</div>' +
+                       '<div style="font-size:11px; color:#b2bec3; font-style:italic; margin-top:4px;">🎁 Награда: Секрет</div>';
+    }
+
+    var right = document.createElement('div');
+    right.style.flexShrink = '0';
+    if (isDone) {
+      right.innerHTML = '<span style="background:#00b894; color:#fff; border:2px solid #2d3436; border-radius:8px; padding:4px 9px; font-weight:bold; font-size:11px; white-space:nowrap;">Выполнено</span>';
+    } else {
+      right.innerHTML = '<span style="background:#dfe6e9; color:#636e72; border:2px solid #2d3436; border-radius:8px; padding:4px 9px; font-weight:bold; font-size:11px; white-space:nowrap;">Не выполнено</span>';
+    }
+
+    row.appendChild(left);
+    row.appendChild(right);
+    box.appendChild(row);
+  }
+}
 
 function toggleHints() {
   hintsOn = !hintsOn;
@@ -1717,7 +2202,7 @@ function ensureDailyQuests() {
   if (dailyQuests.date === today && dailyQuests.list.length === 4) return;
 
   var pool = [];
-  var baseEls = { 'H': 1, 'Li': 1, 'Be': 1, 'N': 1, 'O': 1, 'Na': 1, 'S': 1 };
+  var baseEls = { 'H': 1, 'Li': 1, 'Be': 1, 'C': 1, 'N': 1, 'O': 1, 'Na': 1, 'S': 1, 'Fe': 1, 'Cu': 1, 'Ag': 1, 'Au': 1 };
   for (var sym in db) {
     if (!baseEls[sym]) pool.push(sym);
   }
@@ -1810,7 +2295,7 @@ function renderQuestsUI() {
 
 function saveGame(manual) {
   try {
-    var data = { money: money, hp: hp, inv: inv, hintsOn: hintsOn, gear: gear, dailyQuests: dailyQuests };
+    var data = { money: money, hp: hp, inv: inv, hintsOn: hintsOn, gear: gear, dailyQuests: dailyQuests, unlockedAch: unlockedAch };
     localStorage.setItem('chemlab_save_v1', JSON.stringify(data));
     if (manual) document.getElementById('save-status').innerText = '✅ Игра успешно сохранена!';
   } catch (e) {}
@@ -1826,6 +2311,7 @@ function loadGame() {
     if (data.inv) inv = data.inv;
     if (data.gear) gear = data.gear;
     if (data.dailyQuests && data.dailyQuests.date) dailyQuests = data.dailyQuests;
+    if (data.unlockedAch) unlockedAch = data.unlockedAch;
     if (typeof data.hintsOn === 'boolean') {
       hintsOn = data.hintsOn;
       document.getElementById('info').style.display = hintsOn ? 'block' : 'none';
@@ -1845,6 +2331,7 @@ updateUI = function() {
   renderGearUI();
   renderFunnelUI();
   renderQuestsUI();
+  renderAchievementsUI();
   saveGame(false);
 };
 
