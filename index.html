@@ -66,6 +66,81 @@
   .jar-title { font-weight: bold; font-size: 14px; color: #2d3436; }
   .jar-sub { font-size: 10px; color: #636e72; margin-bottom: 4px; }
 
+  /* ВЫДВИЖНАЯ ВОРОНКА СПРАВА */
+  .funnel-rack {
+    position: absolute; top: 12px; bottom: 12px; right: -315px; width: 285px;
+    background: #353b48; border: 4px solid #2d3436; border-radius: 14px 0 0 14px;
+    box-shadow: -6px 0 18px rgba(0,0,0,0.35); z-index: 25;
+    transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; flex-direction: column; padding: 10px; box-sizing: border-box;
+  }
+  .funnel-rack.open { right: 0; }
+   .funnel-stage {
+    flex: 1; background: #2f3640; border: 3px solid #1e272e; border-radius: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 8px; position: relative; overflow-y: auto; gap: 6px;
+  }
+  .funnel-dropzone {
+    width: 150px; height: 145px; display: flex; flex-direction: column; align-items: center;
+    cursor: pointer; transition: transform 0.2s; position: relative;
+  }
+  .funnel-dropzone.drag-over { transform: scale(1.06); }
+  .funnel-cone {
+    width: 126px; height: 78px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.45) 0%, rgba(116,185,255,0.22) 100%);
+    border: 3.5px solid #dfe6e9; border-bottom: none;
+    clip-path: polygon(0 0, 100% 0, 62% 100%, 38% 100%);
+    position: relative; display: flex; align-items: flex-end; justify-content: center;
+  }
+  .filter-paper {
+    width: 96px; height: 60px; background: #fffdf5;
+    border-top: 3px dashed #b2bec3;
+    clip-path: polygon(4% 0, 96% 0, 62% 100%, 38% 100%);
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px;
+  }
+  .precipitate-cake {
+    width: 44px; height: 22px; background: radial-gradient(circle at 40% 30%, #ffffff, #dfe6e9 75%);
+    border: 2px solid #636e72; border-radius: 40% 40% 50% 50%;
+  }
+  .funnel-stem {
+    width: 18px; height: 46px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.45), rgba(116,185,255,0.25));
+    border-left: 3.5px solid #dfe6e9; border-right: 3.5px solid #dfe6e9;
+    position: relative;
+  }
+  .drip-stream {
+    position: absolute; left: 5px; top: 0; width: 6px; height: 64px;
+    background: #00cec9; border-radius: 4px; opacity: 0;
+  }
+  .drip-stream.active { animation: dripFlow 0.75s ease-in-out; }
+  @keyframes dripFlow {
+    0% { opacity: 1; transform: scaleY(0.1); transform-origin: top; }
+    50% { opacity: 1; transform: scaleY(1); transform-origin: top; }
+    100% { opacity: 0; transform: translateY(20px) scaleY(0.4); }
+  }
+  .erlenmeyer-flask {
+    width: 108px; height: 84px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.38), rgba(116,185,255,0.18));
+    border: 3.5px solid #dfe6e9; border-radius: 14px 14px 26px 26px;
+    clip-path: polygon(32% 0, 68% 0, 100% 82%, 94% 100%, 6% 100%, 0 82%);
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+    overflow-y: auto; position: relative;
+  }
+  .sub-precipitate {
+    width: 100%; height: 54px;
+    background: linear-gradient(180deg, #74b9ff 0%, #0984e3 68%, #ffffff 72%, #dfe6e9 100%);
+    border-top: 3px solid #dfe6e9;
+  }
+  /* ВСПЛЫВАЮЩЕЕ ОКНО ВЫТЯЖКИ СВЕРХУ */
+  .hood-banner {
+    position: absolute; top: -70px; left: 50%; transform: translateX(-50%);
+    background: #2d3436; color: #55efc4; border: 3px solid #00b894;
+    border-radius: 12px; padding: 8px 18px; font-weight: bold; font-size: 13px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.35); z-index: 40;
+    transition: top 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  .hood-banner.show { top: 14px; }
 /* >>>>>> КОНЕЦ ОКНА 1 <<<<<< */
 /* ========================================== */
 /* >>>>>> НАЧАЛО ОКНА 2: ТАБЛИЦЫ И ШКАФ <<<<<< */
@@ -277,6 +352,7 @@
   <div>
     <button id="btn-lab" class="active" onclick="go('lab')">🧪 Лаборатория</button>
     <button id="btn-storage" onclick="toggleRack()">📦 Склад (<span id="inv-count">0</span>)</button>
+    <button id="btn-funnel" onclick="toggleFunnel()">🧪 Воронка</button>
     <button id="btn-shop" onclick="go('shop')">📱 Магазин</button>
     <button id="btn-gear" onclick="openGear()">🥽 Обмундирование</button>
     <button id="btn-menu" onclick="openMenu()">⚙️ Меню</button>
@@ -284,11 +360,13 @@
   <div class="stats">
     <span class="money">💰 <span id="money">100</span> ₽</span>
     <span class="hp">❤️ ТБ: <span id="hp">100</span>%</span>
+    <button id="btn-quests" onclick="openQuests()" style="margin-left: 12px; background: #fdcb6e; color: #2d3436;">📋 Задания (<span id="quest-done-count">0</span>/4)</button>
   </div>
 </div>
 
 <div id="room-lab" class="room active">
   <div class="lab-bg">
+    <div class="hood-banner" id="hood-banner">💨 Вытяжка захватила газ и отправила на Склад!</div>
     <div class="drawer-rack" id="drawer-rack">
       <div class="drawer-head">
         <span>📦 Стеллаж реактивов</span>
@@ -296,6 +374,33 @@
       </div>
       <div class="drawer-hint">Перетащи баночку в пробирку (листай колесиком):</div>
       <div class="rack-scroll" id="inv"></div>
+    </div>
+    <div class="funnel-rack" id="funnel-rack">
+      <div class="drawer-head" style="background:#1e272e; color:#74b9ff;">
+        <span>🧪 Воронка с фильтром</span>
+        <button class="btn-close" onclick="toggleFunnel()">✖</button>
+      </div>
+      <div class="drawer-hint">Перетащи (или нажми) пробирку с осадком на воронку:</div>
+      <div class="funnel-stage">
+        <div style="width:100%; text-align:center;">
+          <div style="font-size:11px; color:#ffeaa7; font-weight:bold; margin-bottom:4px;" id="funnel-top-lbl">Фильтр: пусто</div>
+          <div class="funnel-dropzone" id="funnel-zone" ondragover="allowDrop(event,'funnel-zone')" ondragleave="leaveDrop('funnel-zone')" ondrop="dropOnFunnel(event)" onclick="tapFunnel()">
+            <div class="funnel-cone">
+              <div class="filter-paper" id="filter-paper-box"></div>
+            </div>
+            <div class="funnel-stem">
+              <div class="drip-stream" id="drip-stream"></div>
+            </div>
+          </div>
+          <button class="action btn-buy" id="btn-take-solid" style="display:none; font-size:11px; padding:4px 10px; margin-top:4px;" onclick="collectFunnel('solid')">Забрать осадок на склад</button>
+        </div>
+
+        <div style="width:100%; display:flex; flex-direction:column; align-items:center; border-top:2px dashed #57606f; padding-top:8px;">
+          <div class="erlenmeyer-flask" id="filtrate-flask" onclick="collectFunnel('liquid')" style="cursor:pointer;" title="Нажми, чтобы забрать раствор на склад"></div>
+          <div style="font-size:11px; color:#55efc4; font-weight:bold; margin-top:4px;" id="funnel-bot-lbl">Колба: пусто</div>
+          <button class="action" id="btn-take-liquid" style="display:none; background:#00b894; color:#fff; font-size:11px; padding:4px 10px; margin-top:4px;" onclick="collectFunnel('liquid')">Забрать раствор на склад</button>
+        </div>
+      </div>
     </div>
 
     <div class="mendeleev" onclick="openTable()" title="Нажми, чтобы открыть справочные таблицы">
@@ -405,12 +510,13 @@
     <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
       <button class="action" style="background:#00b894; color:#fff; font-size:14px;" onclick="saveGame(true)">💾 Сохранить прогресс</button>
       <button class="action" id="btn-hints" style="background:#0984e3; color:#fff; font-size:14px;" onclick="toggleHints()">📖 Подсказки: ВКЛ</button>
-      <button class="action" style="background:#6c5ce7; color:#fff; font-size:14px;" onclick="openUpdates()">📜 Обновления (v1.9)</button>
+      <button class="action" style="background:#6c5ce7; color:#fff; font-size:14px;" onclick="openUpdates()">📜 Обновления (v2.0)</button>
       <button class="action" style="background:#d63031; color:#fff; font-size:14px;" onclick="resetGame()">🔄 Сбросить игру и начать заново</button>
     </div>
     <div id="save-status" style="font-size:12px; color:#636e72; margin-top:10px;">Автосохранение активно</div>
   </div>
 </div>
+
 <div class="modal-bg" id="updates-modal">
   <div class="modal-box" style="width:520px; text-align:left;">
     <div class="modal-top">
@@ -419,7 +525,14 @@
     </div>
     <div style="max-height:270px; overflow-y:auto; padding-right:6px; font-size:13px; line-height:1.45;">
       <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
-        <b style="color:#0984e3;">Версия 1.9 (Текущая)</b> — Обмундирование и защита (СИЗ)<br>
+        <b style="color:#0984e3;">Версия 2.0 (Текущая)</b> — Большое обновление неорганической химии и оборудования<br>
+        • Добавлены все возможные оксиды, пероксид натрия, кислоты, гидроксиды и 5 классов солей для базовых элементов.<br>
+        • Реализована выдвижная воронка с фильтром и приёмной колбой для разделения осадков и растворов в реакциях обмена.<br>
+        • Добавлена лабораторная вытяжка для захвата газов и термическое разложение нестабильных кислот на спиртовке.<br>
+        • Появились ежедневные задания (4 заказа в день с повышенной наградой) и 4 органайзера в магазине ChemStore.
+      </div>
+      <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
+        <b style="color:#0984e3;">Версия 1.9</b> — Обмундирование и защита (СИЗ)<br>
         • В магазин добавлены перчатки и защитные очки разной прочности, а также отдельный раздел «Обмундирование».<br>
         • Экипировка теперь принимает урон от опасных реакций на себя, а окно продавца закреплено по центру планшета.
       </div>
@@ -490,6 +603,18 @@
     </div>
   </div>
 </div>
+<div class="modal-bg" id="quests-modal">
+  <div class="modal-box" style="width:480px; text-align:left;">
+    <div class="modal-top">
+      <b>📋 Ежедневные задания лаборатории</b>
+      <button class="btn-close" onclick="closeQuests()">✖</button>
+    </div>
+    <div style="font-size:12px; color:#636e72; margin-bottom:10px;">
+      Синтезируй нужные вещества, убери их на Склад и сдай заказчику за повышенную награду! Новые задания появляются каждый день.
+    </div>
+    <div id="quests-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
+</div>
 <!-- >>>>>> КОНЕЦ ОКНА 5 <<<<<< -->
 <!-- ========================================== -->
 <!-- >>>>>> НАЧАЛО ОКНА 6А: МАГАЗИН <<<<<< -->
@@ -498,16 +623,45 @@
 <div id="room-shop" class="room">
   <div class="tablet">
     <div class="tablet-screen">
-      <h3 style="margin:0;">📱 ChemStore — Каталог реактивов</h3>
-      <p style="font-size:12px; color:#636e72; margin:4px 0;">Листай список колесиком мыши и заказывай реактивы у поставщиков:</p>
-      <div class="tablet-list">
-        <div class="el-row-card" onclick="openOffer('H', 10)">
-          <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-gas-h" style="margin:0; width:28px; height:28px;"></div></div>
-            <div><div class="el-row-title">Водород (H)</div><div class="el-row-desc">Легкий горючий газ, неметалл</div></div>
-          </div>
-          <span style="font-weight:bold; color:#0984e3;">10 ₽ ➔</span>
+      <!-- ШАПКА ПЛАНШЕТА -->
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #dfe6e9; padding-bottom:10px; margin-bottom:12px;">
+        <div style="text-align:left;">
+          <h3 style="margin:0;" id="shop-header-title">📱 ChemStore — Выберите раздел</h3>
+          <p style="font-size:12px; color:#636e72; margin:2px 0 0 0;" id="shop-header-sub">Нажми на нужный органайзер каталога:</p>
         </div>
+        <button id="btn-shop-back" class="action btn-clear" style="display:none; font-size:13px;" onclick="openShopMenu()">⬅ В меню разделов</button>
+      </div>
+
+      <!-- ГЛАВНОЕ МЕНЮ ПЛАНШЕТА (4 ОРГАНАЙЗЕРА) -->
+      <div id="shop-home-menu" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap:14px; max-width:820px; margin:16px auto;">
+        <div class="el-row-card" style="flex-direction:column; align-items:center; text-align:center; padding:22px 16px;" onclick="openShopCat('metals', '🔩 Раздел: Металлы')">
+          <div style="font-size:38px; margin-bottom:8px;">🔩</div>
+          <div class="el-row-title" style="font-size:18px;">Металлы</div>
+          <div class="el-row-desc" style="margin-top:4px;">Щелочные и амфотерные металлы (Li, Be, Na)</div>
+        </div>
+
+        <div class="el-row-card" style="flex-direction:column; align-items:center; text-align:center; padding:22px 16px;" onclick="openShopCat('nonmetals', '🧪 Раздел: Неметаллы')">
+          <div style="font-size:38px; margin-bottom:8px;">🧪</div>
+          <div class="el-row-title" style="font-size:18px;">Неметаллы</div>
+          <div class="el-row-desc" style="margin-top:4px;">Газы-окислители, водород, азот и сера (H, N, O, S)</div>
+        </div>
+
+        <div class="el-row-card" style="flex-direction:column; align-items:center; text-align:center; padding:22px 16px;" onclick="openShopCat('gear', '🥽 Раздел: Обмундирование')">
+          <div style="font-size:38px; margin-bottom:8px;">🥽</div>
+          <div class="el-row-title" style="font-size:18px;">Обмундирование</div>
+          <div class="el-row-desc" style="margin-top:4px;">Защитные перчатки, очки СИЗ и аптечка</div>
+        </div>
+
+        <div class="el-row-card" style="flex-direction:column; align-items:center; text-align:center; padding:22px 16px; background:#dfe6e9; border-style:dashed; cursor:default; opacity:0.85;">
+          <div style="font-size:38px; margin-bottom:8px;">⚗️</div>
+          <div class="el-row-title" style="font-size:18px; color:#636e72;">Вещества</div>
+          <div class="el-row-desc" style="margin-top:4px;">Готовые реактивы, кислоты и соли</div>
+          <div style="margin-top:10px; background:#ffeaa7; border:2px solid #2d3436; border-radius:6px; padding:2px 10px; font-size:11px; font-weight:bold; color:#2d3436;">⏳ СКОРО</div>
+        </div>
+      </div>
+
+      <!-- РАЗДЕЛ 1: МЕТАЛЛЫ -->
+      <div class="tablet-list" id="shop-sec-metals" style="display:none;">
         <div class="el-row-card" onclick="openOffer('Li', 18)">
           <div class="el-row-left">
             <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px;"></div></div>
@@ -521,6 +675,24 @@
             <div><div class="el-row-title">Бериллий (Be)</div><div class="el-row-desc">Амфотерный металл, токсичен</div></div>
           </div>
           <span style="font-weight:bold; color:#0984e3;">22 ₽ ➔</span>
+        </div>
+        <div class="el-row-card" onclick="openOffer('Na', 20)">
+          <div class="el-row-left">
+            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px;"></div></div>
+            <div><div class="el-row-title">Натрий (Na)</div><div class="el-row-desc">Активный щелочной металл</div></div>
+          </div>
+          <span style="font-weight:bold; color:#0984e3;">20 ₽ ➔</span>
+        </div>
+      </div>
+
+      <!-- РАЗДЕЛ 2: НЕМЕТАЛЛЫ -->
+      <div class="tablet-list" id="shop-sec-nonmetals" style="display:none;">
+        <div class="el-row-card" onclick="openOffer('H', 10)">
+          <div class="el-row-left">
+            <div class="el-icon-box"><div class="sub-gas-h" style="margin:0; width:28px; height:28px;"></div></div>
+            <div><div class="el-row-title">Водород (H)</div><div class="el-row-desc">Легкий горючий газ, неметалл</div></div>
+          </div>
+          <span style="font-weight:bold; color:#0984e3;">10 ₽ ➔</span>
         </div>
         <div class="el-row-card" onclick="openOffer('N', 12)">
           <div class="el-row-left">
@@ -536,13 +708,6 @@
           </div>
           <span style="font-weight:bold; color:#0984e3;">10 ₽ ➔</span>
         </div>
-        <div class="el-row-card" onclick="openOffer('Na', 20)">
-          <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px;"></div></div>
-            <div><div class="el-row-title">Натрий (Na)</div><div class="el-row-desc">Активный щелочной металл</div></div>
-          </div>
-          <span style="font-weight:bold; color:#0984e3;">20 ₽ ➔</span>
-        </div>
         <div class="el-row-card" onclick="openOffer('S', 15)">
           <div class="el-row-left">
             <div class="el-icon-box"><div class="sub-powder" style="margin:0; width:36px; height:20px;"></div></div>
@@ -550,7 +715,11 @@
           </div>
           <span style="font-weight:bold; color:#0984e3;">15 ₽ ➔</span>
         </div>
-                <div class="el-row-card" style="border-color:#00b894;" onclick="heal()">
+      </div>
+
+      <!-- РАЗДЕЛ 3: ОБМУНДИРОВАНИЕ -->
+      <div class="tablet-list" id="shop-sec-gear" style="display:none;">
+        <div class="el-row-card" style="border-color:#00b894;" onclick="heal()">
           <div class="el-row-left">
             <div class="el-icon-box" style="font-size:22px;">🩹</div>
             <div><div class="el-row-title">Аптечка</div><div class="el-row-desc">Восстанавливает здоровье ТБ до 100%</div></div>
@@ -608,51 +777,183 @@
 <div id="info">📖 Справочник химика:
 1) В магазин добавлены Литий (Li), Бериллий (Be) и Азот (N). 2) В таблице Менделеева у серы, фосфора, хлора и углерода можно переключать валентности!</div>
 <script>
-// >>>>>> НАЧАЛО ОКНА 6Б: БАЗА ДАННЫХ <<<<<<
+// >>>>>> НАЧАЛО ОКНА 6Б: БАЗА ДАННЫХ (ЧАСТЬ 1) <<<<<<
 var money = 100, hp = 100, inv = {}, busy = false, rackOpen = false, burnerOn = false;
 var tubes = { 1: { items: [], ready: null }, 2: { items: [], ready: null }, 3: { items: [], ready: null } };
 var pendingEl = null, pendingCost = 0;
 
 var db = {
-  'H': { name: 'Водород', vis: 'sub-gas-h', price: 10, text: 'Неметалл, газ H2. Взрывоопасен в смеси с кислородом.' },
+  // Простые вещества
+  'H': { name: 'Водород', vis: 'sub-gas-h', price: 10, text: 'Неметалл, газ H₂. Взрывоопасен в смеси с кислородом.' },
   'Li': { name: 'Литий', vis: 'sub-metal', price: 18, text: 'Щелочной металл. Единственный металл, реагирующий с азотом при комнатной температуре!' },
   'Be': { name: 'Бериллий', vis: 'sub-metal', price: 22, text: 'Амфотерный металл. Соединения бериллия токсичны, с водой при н.у. не реагирует.' },
-  'N': { name: 'Азот', vis: 'sub-gas-h', price: 12, text: 'Неметалл, газ N2 с прочной тройной связью. Малоактивен без нагрева.' },
-  'O': { name: 'Кислород', vis: 'sub-gas-o', price: 10, text: 'Неметалл, газ O2. Сильный окислитель, поддерживает горение.' },
+  'N': { name: 'Азот', vis: 'sub-gas-h', price: 12, text: 'Неметалл, газ N₂ с прочной тройной связью. Малоактивен без нагрева.' },
+  'O': { name: 'Кислород', vis: 'sub-gas-o', price: 10, text: 'Неметалл, газ O₂. Сильный окислитель, поддерживает горение.' },
   'Na': { name: 'Натрий', vis: 'sub-metal', price: 20, text: 'Щелочной металл. Очень активен! Бурно реагирует с водой.' },
   'S': { name: 'Сера', vis: 'sub-powder', price: 15, text: 'Неметалл, желтый хрупкий порошок. Малоопасна, не растворяется в воде.' },
+
+  // Оксиды и пероксиды
   'H2O': { name: 'Вода', vis: 'sub-liq-water', price: 25, text: 'Оксид водорода. Безопасна, универсальный растворитель.' },
   'Li2O': { name: 'Оксид лития', vis: 'sub-salt', price: 45, text: 'Основный оксид. Бурно реагирует с водой с образованием щёлочи LiOH.' },
-  'LiOH': { name: 'Гидроксид лития', vis: 'sub-liq-alkali', price: 65, text: 'Щёлочь (растворимое основание). Разъедает кожу.' },
-  'Li3N': { name: 'Нитрид лития', vis: 'sub-salt', price: 55, text: 'Бинарное соединение. Гидролизуется водой с выделением аммиака!' },
   'BeO': { name: 'Оксид бериллия', vis: 'sub-salt', price: 55, text: 'Амфотерный оксид. Не растворяется в воде!' },
-  'NH3': { name: 'Аммиак', vis: 'sub-gas-h', price: 45, text: 'Летучее водородное соединение (газ с резким запахом). Проявляет основные свойства.' },
+  'Na2O': { name: 'Оксид натрия', vis: 'sub-salt', price: 50, text: 'Основный оксид. Энергично реагирует с водой с образованием едкого натра NaOH.' },
+  'Na2O2': { name: 'Пероксид натрия', vis: 'sub-powder', price: 55, text: 'Пероксид (степень окисления O равна -1). С водой даёт щёлочь и кислород!' },
+  'N2O': { name: 'Оксид азота (I)', vis: 'sub-gas-h', price: 50, text: 'Несолеобразующий оксид («веселящий газ»). С водой и щелочами не реагирует.' },
   'NO': { name: 'Оксид азота (II)', vis: 'sub-gas-so2', price: 40, text: 'Несолеобразующий оксид. Бесцветный газ, легко окисляется на воздухе.' },
+  'N2O3': { name: 'Оксид азота (III)', vis: 'sub-liq-water', price: 75, text: 'Кислотный оксид (ангидрид азотистой кислоты). Тёмно-синяя неустойчивая жидкость.' },
   'NO2': { name: 'Оксид азота (IV)', vis: 'sub-gas-o', price: 65, text: 'Кислотный оксид («лисий хвост»). Бурый ядовитый газ!' },
-  'HNO3': { name: 'Азотная кислота', vis: 'sub-liq-acid', price: 120, text: 'Сильная кислота-окислитель. При попадании на кожу оставляет желтые пятна.' },
+  'N2O5': { name: 'Оксид азота (V)', vis: 'sub-salt', price: 95, text: 'Высший кислотный оксид азота (ангидрид азотной кислоты). Белые кристаллы.' },
   'SO2': { name: 'Оксид серы (IV)', vis: 'sub-gas-so2', price: 35, text: 'Кислотный оксид (сернистый газ). Токсичен! Раздражает дыхательные пути.' },
   'SO3': { name: 'Оксид серы (VI)', vis: 'sub-gas-so2', price: 55, text: 'Высший кислотный оксид. Крайне едкий, бурно реагирует с водой.' },
-  'H2SO4': { name: 'Серная кислота', vis: 'sub-liq-acid', price: 110, text: 'Сильная двухосновная кислота. Крайне едкая! Лить КИСЛОТУ В ВОДУ.' },
+
+  // Гидроксиды и летучие водородные соединения
+  'LiOH': { name: 'Гидроксид лития', vis: 'sub-liq-alkali', price: 65, text: 'Щёлочь (растворимое основание). Разъедает кожу.' },
   'NaOH': { name: 'Гидроксид натрия', vis: 'sub-liq-alkali', price: 60, text: 'Щёлочь (едкий натр). Работать в перчатках и очках!' },
-  'Na2SO4': { name: 'Сульфат натрия', vis: 'sub-salt', price: 150, text: 'Средняя соль (глауберова соль). Белые кристаллы.' }
+  'Be(OH)2': { name: 'Гидроксид бериллия', vis: 'sub-salt', price: 85, text: 'Нерастворимый амфотерный гидроксид. Белый студенистый осадок.' },
+  'NH3': { name: 'Аммиак', vis: 'sub-gas-h', price: 45, text: 'Летучее водородное соединение (газ с резким запахом). Проявляет основные свойства.' },
+  'Li3N': { name: 'Нитрид лития', vis: 'sub-salt', price: 55, text: 'Бинарное соединение. Гидролизуется водой с выделением аммиака!' },
+
+  // Кислоты
+  'H2S': { name: 'Сероводород', vis: 'sub-gas-so2', price: 40, text: 'Бесцветный ядовитый газ с запахом тухлых яиц; его раствор — слабая сероводородная кислота.' },
+  'H2SO3': { name: 'Сернистая кислота', vis: 'sub-liq-acid', price: 70, text: 'Слабая двухосновная неустойчивая кислота, существует только в водном растворе.' },
+  'H2SO4': { name: 'Серная кислота', vis: 'sub-liq-acid', price: 110, text: 'Сильная двухосновная кислота. Крайне едкая! Лить КИСЛОТУ В ВОДУ.' },
+  'HNO2': { name: 'Азотистая кислота', vis: 'sub-liq-acid', price: 90, text: 'Слабая неустойчивая кислота, существует только в разбавленном растворе.' },
+  'HNO3': { name: 'Азотная кислота', vis: 'sub-liq-acid', price: 120, text: 'Сильная кислота-окислитель. При попадании на кожу оставляет желтые пятна.' },
+
+  // Соли (сульфаты, нитраты, нитриты, сульфиты, сульфиды)
+  'Li2SO4': { name: 'Сульфат лития', vis: 'sub-salt', price: 145, text: 'Бесцветные кристаллы, растворимая средняя соль серной кислоты.' },
+  'Na2SO4': { name: 'Сульфат натрия', vis: 'sub-salt', price: 150, text: 'Средняя соль (глауберова соль). Белые кристаллы.' },
+  'BeSO4': { name: 'Сульфат бериллия', vis: 'sub-salt', price: 155, text: 'Растворимая соль бериллия и серной кислоты. Белые кристаллы.' },
+  '(NH4)2SO4': { name: 'Сульфат аммония', vis: 'sub-salt', price: 135, text: 'Средняя соль аммония и серной кислоты, применяется как азотное удобрение.' },
+
+  'LiNO3': { name: 'Нитрат лития', vis: 'sub-salt', price: 140, text: 'Литиевая селитра. Бесцветные гигроскопичные кристаллы.' },
+  'NaNO3': { name: 'Нитрат натрия', vis: 'sub-salt', price: 145, text: 'Натриевая (чилийская) селитра. Белые кристаллы.' },
+  'Be(NO3)2': { name: 'Нитрат бериллия', vis: 'sub-salt', price: 150, text: 'Растворимая соль бериллия и азотной кислоты. Токсична.' },
+  'NH4NO3': { name: 'Нитрат аммония', vis: 'sub-salt', price: 130, text: 'Аммиачная селитра. Белое кристаллическое вещество.' },
+
+  'LiNO2': { name: 'Нитрит лития', vis: 'sub-salt', price: 125, text: 'Соль азотистой кислоты и лития. Белые кристаллы.' },
+  'NaNO2': { name: 'Нитрит натрия', vis: 'sub-salt', price: 130, text: 'Соль азотистой кислоты и натрия. Белый или слегка желтоватый порошок.' },
+  'NH4NO2': { name: 'Нитрит аммония', vis: 'sub-salt', price: 120, text: 'Неустойчивая соль; при нагревании разлагается на азот N₂ и воду!' },
+
+  'Li2SO3': { name: 'Сульфит лития', vis: 'sub-salt', price: 125, text: 'Средняя соль сернистой кислоты и лития.' },
+  'Na2SO3': { name: 'Сульфит натрия', vis: 'sub-salt', price: 130, text: 'Средняя соль сернистой кислоты. Белый кристаллический порошок.' },
+  '(NH4)2SO3': { name: 'Сульфит аммония', vis: 'sub-salt', price: 115, text: 'Растворимая соль аммония и сернистой кислоты.' },
+
+  'Li2S': { name: 'Сульфид лития', vis: 'sub-salt', price: 95, text: 'Бескислородная соль (сульфид). Белые или желтоватые кристаллы.' },
+  'Na2S': { name: 'Сульфид натрия', vis: 'sub-salt', price: 100, text: 'Бескислородная соль (сульфид). Гидролизуется по аниону.' },
+  'BeS': { name: 'Сульфид бериллия', vis: 'sub-salt', price: 105, text: 'Бинарное соединение бериллия и серы. Необратимо разлагается водой.' },
+  '(NH4)2S': { name: 'Сульфид аммония', vis: 'sub-liq-alkali', price: 95, text: 'Раствор сульфида аммония с резким запахом.' }
+};
+// >>>>>> БАЗА ДАННЫХ (ЧАСТЬ 2: РЕЦЕПТЫ) <<<<<<
+var recipes = {
+  // 1. Синтез оксидов и пероксидов
+  'H+O+heat': { res: 'H2O', fx: 'fx-flash', msg: 'Водород сгорел в кислороде со вспышкой! Образовалась вода.' },
+  'Li+O+heat': { res: 'Li2O', fx: 'fx-flash', msg: 'Литий сгорел в кислороде с образованием основного оксида Li₂O!' },
+  'Be+O+heat': { res: 'BeO', fx: 'fx-flash', msg: 'При нагревании бериллий окислился до амфотерного оксида BeO.' },
+  'Na+O+cold': { res: 'Na2O', fx: 'fx-smoke', msg: 'Медленное окисление натрия без нагрева дало основной оксид Na₂O.' },
+  'Na+O+heat': { res: 'Na2O2', fx: 'fx-flash', msg: 'Ловушка ЕГЭ! При горении натрия в кислороде образуется пероксид Na₂O₂!' },
+  'Na+Na2O2+heat': { res: 'Na2O', fx: 'fx-flash', msg: 'При прокаливании пероксида натрия с натрием получен чистый оксид Na₂O!' },
+  'O+S+heat': { res: 'SO2', fx: 'fx-smoke', msg: 'Сера сгорела с образованием сернистого газа SO₂.' },
+  'O+SO2+heat': { res: 'SO3', fx: 'fx-smoke', msg: 'Оксид серы (IV) окислился до высшего оксида SO₃.' },
+  'N+O+heat': { res: 'NO', fx: 'fx-flash', msg: 'При сильном нагревании азот окислился до несолеобразующего оксида NO.' },
+  'NH3+O+heat': { res: 'NO', fx: 'fx-flash', msg: 'Каталитическое окисление аммиака! Получен оксид азота (II) NO.' },
+  'H+NO+heat': { res: 'N2O', fx: 'fx-smoke', msg: 'NO восстановился водородом при нагревании до «веселящего газа» N₂O!' },
+  'NO+O+cold': { res: 'NO2', fx: 'fx-smoke', msg: 'Бесцветный NO окислился кислородом на воздухе до бурого газа NO₂!' },
+  'NO+NO2+cold': { res: 'N2O3', fx: 'fx-smoke', msg: 'Смесь NO и NO₂ образовала тёмно-синий оксид азота (III) N₂O₃!' },
+  'NO2+O+heat': { res: 'N2O5', fx: 'fx-flash', msg: 'Доокисление NO₂ привело к образованию высшего оксида азота (V) N₂O₅!' },
+
+  // 2. Получение кислот, гидроксидов и летучих соединений
+  'H+S+heat': { res: 'H2S', fx: 'fx-smoke', msg: 'При нагревании водород соединился с серой — выделился газ H₂S!' },
+  'H2O+SO2+cold': { res: 'H2SO3', fx: 'fx-smoke', msg: 'Сернистый газ растворился в воде с образованием слабой сернистой кислоты H₂SO₃.' },
+  'H2O+SO3+cold': { res: 'H2SO4', fx: 'fx-smoke', msg: 'Оксид серы (VI) растворился в воде с образованием серной кислоты!' },
+  'H2O+N2O3+cold': { res: 'HNO2', fx: 'fx-smoke', msg: 'Кислотный оксид N₂O₃ растворился в воде с образованием азотистой кислоты HNO₂.' },
+  'H2O+NO2+cold': { res: 'HNO3', fx: 'fx-smoke', msg: 'Оксид азота (IV) прореагировал с водой с образованием азотной кислоты!' },
+  'H2O+N2O5+cold': { res: 'HNO3', fx: 'fx-smoke', msg: 'Высший оксид N₂O₅ энергично соединился с водой с образованием азотной кислоты!' },
+  'H2O+Li+cold': { res: 'LiOH', fx: 'fx-flash', msg: 'Литий прореагировал с водой с выделением водорода и образованием щёлочи LiOH.' },
+  'H2O+Li2O+cold': { res: 'LiOH', fx: 'fx-smoke', msg: 'Основный оксид лития растворился в воде с образованием щёлочи LiOH!' },
+  'H2O+Na2O+cold': { res: 'NaOH', fx: 'fx-smoke', msg: 'Основный оксид натрия растворился в воде с образованием щёлочи NaOH.' },
+  'H2O+Na2O2+cold': { res: 'NaOH', fx: 'fx-flash', msg: 'Пероксид натрия прореагировал с водой с образованием NaOH и выделением O₂!' },
+  'Li+N+cold': { res: 'Li3N', fx: 'fx-smoke', msg: 'Литий соединился с азотом прямо при комнатной температуре!' },
+  'H+N+heat': { res: 'NH3', fx: 'fx-smoke', msg: 'При нагревании азот и водород образовали аммиак NH₃.' },
+  'H2O+Li3N+cold': { res: 'NH3', fx: 'fx-smoke', msg: 'Необратимый гидролиз нитрида лития! Выделился аммиак NH₃.' },
+
+  // Амфотерный гидроксид бериллия (реакция обмена: осадок + растворимая соль -> нужна воронка!)
+  'BeSO4+NaOH+cold': { split: ['Be(OH)2', 'Na2SO4'], fx: 'fx-smoke', msg: 'Реакция обмена! Выпал белый осадок Be(OH)₂ в растворе Na₂SO₄. Открой «🧪 Воронку» справа и отфильтруй смесь!' },
+  'BeSO4+LiOH+cold': { split: ['Be(OH)2', 'Li2SO4'], fx: 'fx-smoke', msg: 'Реакция обмена! Выпал белый осадок Be(OH)₂ в растворе Li₂SO₄. Открой «🧪 Воронку» справа и отфильтруй смесь!' },
+  'Be(NO3)2+NaOH+cold': { split: ['Be(OH)2', 'NaNO3'], fx: 'fx-smoke', msg: 'Реакция обмена! Выпал белый осадок Be(OH)₂ в растворе NaNO₃. Открой «🧪 Воронку» справа и отфильтруй смесь!' },
+  'Be(NO3)2+LiOH+cold': { split: ['Be(OH)2', 'LiNO3'], fx: 'fx-smoke', msg: 'Реакция обмена! Выпал белый осадок Be(OH)₂ в растворе LiNO₃. Открой «🧪 Воронку» справа и отфильтруй смесь!' },
+
+  // 3. Соли: СУЛЬФАТЫ
+  'H2SO4+LiOH+cold': { res: 'Li2SO4', fx: 'fx-flash', msg: 'Реакция нейтрализации! Образовался сульфат лития Li₂SO₄.' },
+  'H2SO4+Li2O+cold': { res: 'Li2SO4', fx: 'fx-smoke', msg: 'Основный оксид прореагировал с кислотой — получен сульфат лития!' },
+  'Li2O+SO3+heat': { res: 'Li2SO4', fx: 'fx-flash', msg: 'Основный и кислотный оксиды соединились в соль Li₂SO₄!' },
+  'H2SO4+Li+cold': { res: 'Li2SO4', fx: 'fx-flash', msg: 'Активный металл вытеснил водород из кислоты — образовался сульфат лития!' },
+  'H2SO4+NaOH+cold': { res: 'Na2SO4', fx: 'fx-flash', msg: 'Реакция нейтрализации! Образовался сульфат натрия Na₂SO₄.' },
+  'H2SO4+Na2O+cold': { res: 'Na2SO4', fx: 'fx-smoke', msg: 'Основный оксид натрия прореагировал с серной кислотой!' },
+  'Na2O+SO3+heat': { res: 'Na2SO4', fx: 'fx-flash', msg: 'Сплавление основного и кислотного оксидов дало сульфат натрия!' },
+  'H2SO4+Na+cold': { res: 'Na2SO4', fx: 'fx-flash', msg: 'Натрий бурно прореагировал с кислотой с образованием сульфата натрия!' },
+  'Be(OH)2+H2SO4+cold': { res: 'BeSO4', fx: 'fx-smoke', msg: 'Амфотерный гидроксид бериллия растворился в кислоте с образованием BeSO₄!' },
+  'BeO+H2SO4+heat': { res: 'BeSO4', fx: 'fx-smoke', msg: 'Амфотерный оксид BeO прореагировал с кислотой при нагревании!' },
+  'BeO+SO3+heat': { res: 'BeSO4', fx: 'fx-flash', msg: 'Соединение амфотерного и кислотного оксидов дало сульфат бериллия!' },
+  'Be+H2SO4+cold': { res: 'BeSO4', fx: 'fx-smoke', msg: 'Бериллий вытеснил водород из серной кислоты — получен BeSO₄.' },
+  'H2SO4+NH3+cold': { res: '(NH4)2SO4', fx: 'fx-smoke', msg: 'Аммиак присоединил протон кислоты — образовался сульфат аммония!' },
+
+  // 4. Соли: НИТРАТЫ
+  'HNO3+LiOH+cold': { res: 'LiNO3', fx: 'fx-flash', msg: 'Реакция нейтрализации! Образовался нитрат лития LiNO₃.' },
+  'HNO3+Li2O+cold': { res: 'LiNO3', fx: 'fx-smoke', msg: 'Основный оксид лития прореагировал с азотной кислотой!' },
+  'Li2O+N2O5+cold': { res: 'LiNO3', fx: 'fx-flash', msg: 'Основный и высший кислотный оксиды образовали нитрат лития!' },
+  'HNO3+Li+cold': { res: 'LiNO3', fx: 'fx-flash', msg: 'Литий прореагировал с азотной кислотой с образованием LiNO₃.' },
+  'HNO3+NaOH+cold': { res: 'NaNO3', fx: 'fx-flash', msg: 'Реакция нейтрализации! Получена натриевая селитра NaNO₃.' },
+  'HNO3+Na2O+cold': { res: 'NaNO3', fx: 'fx-smoke', msg: 'Оксид натрия растворился в азотной кислоте с образованием NaNO₃.' },
+  'N2O5+Na2O+cold': { res: 'NaNO3', fx: 'fx-flash', msg: 'Оксиды натрия и азота (V) соединились в нитрат натрия!' },
+  'HNO3+Na+cold': { res: 'NaNO3', fx: 'fx-flash', msg: 'Натрий прореагировал с азотной кислотой с образованием NaNO₃.' },
+  'Be(OH)2+HNO3+cold': { res: 'Be(NO3)2', fx: 'fx-smoke', msg: 'Гидроксид бериллия растворился в азотной кислоте — получен Be(NO₃)₂!' },
+  'BeO+HNO3+heat': { res: 'Be(NO3)2', fx: 'fx-smoke', msg: 'Оксид бериллия прореагировал с азотной кислотой при нагревании!' },
+  'BeO+N2O5+heat': { res: 'Be(NO3)2', fx: 'fx-flash', msg: 'Сплавление оксидов дало нитрат бериллия Be(NO₃)₂!' },
+  'Be+HNO3+cold': { res: 'Be(NO3)2', fx: 'fx-smoke', msg: 'Бериллий прореагировал с азотной кислотой с образованием Be(NO₃)₂.' },
+  'HNO3+NH3+cold': { res: 'NH4NO3', fx: 'fx-smoke', msg: 'Белый дым! Аммиак и азотная кислота образовали аммиачную селитру NH₄NO₃.' },
+
+  // 5. Соли: НИТРИТЫ И СУЛЬФИТЫ
+  'HNO2+LiOH+cold': { res: 'LiNO2', fx: 'fx-smoke', msg: 'Реакция нейтрализации! Получен нитрит лития LiNO₂.' },
+  'Li2O+N2O3+cold': { res: 'LiNO2', fx: 'fx-smoke', msg: 'Основный и кислотный оксиды образовали нитрит лития!' },
+  'HNO2+NaOH+cold': { res: 'NaNO2', fx: 'fx-smoke', msg: 'Реакция нейтрализации! Получен нитрит натрия NaNO₂.' },
+  'N2O3+Na2O+cold': { res: 'NaNO2', fx: 'fx-smoke', msg: 'Оксиды натрия и азота (III) соединились в нитрит натрия!' },
+  'HNO2+NH3+cold': { res: 'NH4NO2', fx: 'fx-smoke', msg: 'Аммиак и азотистая кислота образовали нитрит аммония NH₄NO₂.' },
+  'H2SO3+LiOH+cold': { res: 'Li2SO3', fx: 'fx-smoke', msg: 'Реакция нейтрализации! Образовался сульфит лития Li₂SO₃.' },
+  'Li2O+SO2+heat': { res: 'Li2SO3', fx: 'fx-smoke', msg: 'Оксид лития поглотил сернистый газ — получен сульфит лития!' },
+  'H2SO3+NaOH+cold': { res: 'Na2SO3', fx: 'fx-smoke', msg: 'Реакция нейтрализации! Образовался сульфит натрия Na₂SO₃.' },
+  'Na2O+SO2+heat': { res: 'Na2SO3', fx: 'fx-smoke', msg: 'Оксид натрия поглотил сернистый газ — получен сульфит натрия!' },
+  'H2SO3+NH3+cold': { res: '(NH4)2SO3', fx: 'fx-smoke', msg: 'Аммиак и сернистая кислота образовали сульфит аммония!' },
+
+  // 6. Соли: СУЛЬФИДЫ
+  'Li+S+heat': { res: 'Li2S', fx: 'fx-flash', msg: 'При нагревании литий соединился с серой — получен сульфид лития Li₂S!' },
+  'H2S+LiOH+cold': { res: 'Li2S', fx: 'fx-smoke', msg: 'Сероводород нейтрализован щёлочью — образовался сульфид лития!' },
+  'Na+S+heat': { res: 'Na2S', fx: 'fx-flash', msg: 'При нагревании натрий бурно соединился с серой — получен сульфид натрия Na₂S!' },
+  'H2S+NaOH+cold': { res: 'Na2S', fx: 'fx-smoke', msg: 'Сероводород нейтрализован щёлочью — образовался сульфид натрия!' },
+  'Be+S+heat': { res: 'BeS', fx: 'fx-flash', msg: 'При нагревании порошок бериллия соединился с серой — получен сульфид BeS!' },
+  'H2S+NH3+cold': { res: '(NH4)2S', fx: 'fx-smoke', msg: 'Сероводород и аммиак образовали сульфид аммония (NH₄)₂S!' },
+
+  // 7. Реакции обмена с выделением газа (газ уходит в вытяжку на склад!)
+  'H2SO4+Na2SO3+cold': { res: 'Na2SO4', gas: 'SO2', fx: 'fx-smoke', msg: 'Реакция обмена! Образовался сульфат натрия, а неустойчивая H₂SO₃ распалась с выделением SO₂↑!' },
+  'H2SO4+Li2SO3+cold': { res: 'Li2SO4', gas: 'SO2', fx: 'fx-smoke', msg: 'Реакция обмена! Получен сульфат лития, а выделившийся сернистый газ SO₂↑ захвачен вытяжкой!' },
+  '(NH4)2SO3+H2SO4+cold': { res: '(NH4)2SO4', gas: 'SO2', fx: 'fx-smoke', msg: 'Серная кислота вытеснила слабую H₂SO₃ — в пробирке сульфат аммония, газ SO₂↑ ушёл в вытяжку!' },
+  'HNO3+Na2SO3+cold': { res: 'NaNO3', gas: 'SO2', fx: 'fx-smoke', msg: 'Реакция обмена! Получен нитрат натрия, а сернистый газ SO₂↑ перехвачен вытяжкой!' },
+  'HNO3+Li2SO3+cold': { res: 'LiNO3', gas: 'SO2', fx: 'fx-smoke', msg: 'Реакция обмена! Получен нитрат лития, а сернистый газ SO₂↑ перехвачен вытяжкой!' },
+
+  'H2SO4+Na2S+cold': { res: 'Na2SO4', gas: 'H2S', fx: 'fx-smoke', msg: 'Реакция обмена! Образовался сульфат натрия, а ядовитый газ сероводород H₂S↑ уловила вытяжка!' },
+  'H2SO4+Li2S+cold': { res: 'Li2SO4', gas: 'H2S', fx: 'fx-smoke', msg: 'Реакция обмена! Образовался сульфат лития, а газ сероводород H₂S↑ отправлен на склад!' },
+
+  'NH4NO3+NaOH+heat': { res: 'NaNO3', gas: 'NH3', fx: 'fx-smoke', msg: 'Качественная реакция на ион аммония! Получен нитрат натрия, а резкий газ аммиак NH₃↑ ушёл в вытяжку!' },
+  'LiOH+NH4NO3+heat': { res: 'LiNO3', gas: 'NH3', fx: 'fx-smoke', msg: 'При нагревании щёлочь вытеснила аммиак NH₃↑ (ушёл в вытяжку), в пробирке нитрат лития!' },
+  '(NH4)2SO4+NaOH+heat': { res: 'Na2SO4', gas: 'NH3', fx: 'fx-smoke', msg: 'Щёлочь вытеснила аммиак NH₃↑ (захвачен вытяжкой), в пробирке остался сульфат натрия!' },
+  '(NH4)2SO4+LiOH+heat': { res: 'Li2SO4', gas: 'NH3', fx: 'fx-smoke', msg: 'Щёлочь вытеснила аммиак NH₃↑ (захвачен вытяжкой), в пробирке остался сульфат лития!' }
 };
 
-var recipes = {
-  'H+O+heat': { res: 'H2O', fx: 'fx-flash', msg: 'Водород сгорел в кислороде со вспышкой! Образовалась вода.' },
-  'O+S+heat': { res: 'SO2', fx: 'fx-smoke', msg: 'Сера сгорела с образованием сернистого газа SO2.' },
-  'O+SO2+heat': { res: 'SO3', fx: 'fx-smoke', msg: 'Оксид серы (IV) окислился до высшего оксида SO3.' },
-  'H2O+SO3+cold': { res: 'H2SO4', fx: 'fx-smoke', msg: 'Оксид серы (VI) растворился в воде с образованием серной кислоты!' },
-  'H2SO4+NaOH+cold': { res: 'Na2SO4', fx: 'fx-flash', msg: 'Реакция нейтрализации! Образовался сульфат натрия.' },
-  'Li+O+heat': { res: 'Li2O', fx: 'fx-flash', msg: 'Литий сгорел в кислороде (без образования пероксида, в отличие от натрия)!' },
-  'H2O+Li+cold': { res: 'LiOH', fx: 'fx-flash', msg: 'Литий спокойно прореагировал с водой с выделением водорода и образованием щёлочи LiOH.' },
-  'H2O+Li2O+cold': { res: 'LiOH', fx: 'fx-smoke', msg: 'Основный оксид лития растворился в воде с образованием щёлочи!' },
-  'Li+N+cold': { res: 'Li3N', fx: 'fx-smoke', msg: 'Уникальная реакция: литий соединяется с азотом прямо при комнатной температуре!' },
-  'H2O+Li3N+cold': { res: 'NH3', fx: 'fx-smoke', msg: 'Необратимый гидролиз нитрида лития! Выделился аммиак NH3.' },
-  'Be+O+heat': { res: 'BeO', fx: 'fx-flash', msg: 'При нагревании порошок бериллия окислился до амфотерного оксида BeO.' },
-  'H+N+heat': { res: 'NH3', fx: 'fx-smoke', msg: 'При нагревании азот и водород образовали аммиак NH3.' },
-  'N+O+heat': { res: 'NO', fx: 'fx-flash', msg: 'При сильном нагревании (электрическом разряде) азот окислился до NO.' },
-  'NO+O+cold': { res: 'NO2', fx: 'fx-smoke', msg: 'Бесцветный NO мгновенно окислился кислородом на воздухе до бурого газа NO2!' },
-  'H2O+NO2+cold': { res: 'HNO3', fx: 'fx-smoke', msg: 'Оксид азота (IV) прореагировал с водой с образованием азотной кислоты!' }
+// Разложение нестабильных соединений при нагревании на спиртовке (1 вещество в пробирке №3)
+var decomp = {
+  'H2SO3': { res: 'H2O', gas: 'SO2', fx: 'fx-smoke', msg: 'При нагревании слабая сернистая кислота H₂SO₃ распалась на воду H₂O и сернистый газ SO₂↑!' },
+  'HNO2': { res: 'HNO3', gas: 'NO', fx: 'fx-smoke', msg: 'При нагревании азотистая кислота диспропорционировала на азотную кислоту HNO₃ и газ NO↑!' },
+  'NH4NO2': { res: 'H2O', gas: 'N', fx: 'fx-flash', msg: 'Термическое разложение нитрита аммония! В пробирке осталась вода H₂O, а газ азот N₂↑ ушёл в вытяжку!' }
 };
 
 var atoms = {
@@ -896,18 +1197,132 @@ function switchTab(t) {
   document.getElementById('tab-sol').className = (t === 'sol') ? 'active' : '';
   document.getElementById('modal-title').innerText = (t === 'pt') ? 'Периодическая система (фрагмент)' : 'Таблица растворимости кислот, оснований и солей';
 }
+function openShopMenu() {
+  document.getElementById('shop-home-menu').style.display = 'grid';
+  document.getElementById('shop-sec-metals').style.display = 'none';
+  document.getElementById('shop-sec-nonmetals').style.display = 'none';
+  document.getElementById('shop-sec-gear').style.display = 'none';
+  document.getElementById('btn-shop-back').style.display = 'none';
+  document.getElementById('shop-header-title').innerText = '📱 ChemStore — Выберите раздел';
+  document.getElementById('shop-header-sub').innerText = 'Нажми на нужный органайзер каталога:';
+}
+
+function openShopCat(cat, title) {
+  document.getElementById('shop-home-menu').style.display = 'none';
+  document.getElementById('shop-sec-metals').style.display = (cat === 'metals') ? 'flex' : 'none';
+  document.getElementById('shop-sec-nonmetals').style.display = (cat === 'nonmetals') ? 'flex' : 'none';
+  document.getElementById('shop-sec-gear').style.display = (cat === 'gear') ? 'flex' : 'none';
+  document.getElementById('btn-shop-back').style.display = 'inline-block';
+  document.getElementById('shop-header-title').innerText = title;
+  document.getElementById('shop-header-sub').innerText = 'Листай список колесиком мыши и заказывай товары у поставщиков:';
+}
 
 function go(roomName) {
   document.getElementById('room-lab').className = (roomName === 'lab') ? 'room active' : 'room';
   document.getElementById('room-shop').className = (roomName === 'shop') ? 'room active' : 'room';
   document.getElementById('btn-lab').className = (roomName === 'lab') ? 'active' : '';
   document.getElementById('btn-shop').className = (roomName === 'shop') ? 'active' : '';
+  if (roomName === 'shop') openShopMenu();
 }
+
 function toggleRack() {
   go('lab'); rackOpen = !rackOpen;
   document.getElementById('drawer-rack').className = rackOpen ? 'drawer-rack open' : 'drawer-rack';
   document.getElementById('btn-storage').className = rackOpen ? 'active' : '';
 }
+var funnelOpen = false;
+var funnelState = { solid: null, liquid: null };
+function tapFunnel() {
+  if (funnelState.solid) collectFunnel('solid');
+}
+function toggleFunnel() {
+  go('lab'); funnelOpen = !funnelOpen;
+  document.getElementById('funnel-rack').className = funnelOpen ? 'funnel-rack open' : 'funnel-rack';
+  document.getElementById('btn-funnel').className = funnelOpen ? 'active' : '';
+}
+
+function filterTube(srcId) {
+  if (busy) return;
+  var t = tubes[srcId];
+  if (!t || !t.split) {
+    document.getElementById('info').innerText = '📖 Справочник:\nℹ️ Фильтровать нужно только пробирку со взвесью (осадком и раствором после реакции обмена)!';
+    return;
+  }
+  if (funnelState.solid || funnelState.liquid) {
+    document.getElementById('info').innerText = '📖 Справочник:\n⚠️ Сначала забери уже отфильтрованные вещества из воронки и нижней колбы на склад!';
+    return;
+  }
+  busy = true;
+  var solidRes = t.split[0], liqRes = t.split[1];
+  t.items = []; t.ready = null; t.split = null;
+  updateUI();
+
+  var stream = document.getElementById('drip-stream');
+  stream.classList.add('active');
+  setTimeout(function() {
+    stream.classList.remove('active');
+    busy = false;
+    funnelState.solid = solidRes;
+    funnelState.liquid = liqRes;
+    document.getElementById('info').innerText = '📖 Справочник:\n✅ Фильтрование завершено! На фильтре остался осадок ' + db[solidRes].name + ' (' + solidRes + '), а в колбу стёк раствор ' + db[liqRes].name + ' (' + liqRes + ').';
+    updateUI();
+  }, 750);
+}
+
+function dropOnFunnel(ev) {
+  ev.preventDefault(); leaveDrop('funnel-zone');
+  var data = ev.dataTransfer.getData('text');
+  if (data && data.indexOf('TUBE:') === 0) {
+    filterTube(parseInt(data.split(':')[1], 10));
+  }
+}
+
+function collectFunnel(part) {
+  if (part === 'solid' && funnelState.solid) {
+    var s = funnelState.solid;
+    inv[s] = (inv[s] || 0) + 1;
+    funnelState.solid = null;
+    showInfo(s, true, 'Осадок снят с бумажного фильтра и убран на Склад!');
+    updateUI();
+  } else if (part === 'liquid' && funnelState.liquid) {
+    var l = funnelState.liquid;
+    inv[l] = (inv[l] || 0) + 1;
+    funnelState.liquid = null;
+    showInfo(l, true, 'Фильтрат из нижней колбы перелит в баночку и убран на Склад!');
+    updateUI();
+  }
+}
+
+function renderFunnelUI() {
+  var paper = document.getElementById('filter-paper-box');
+  var flask = document.getElementById('filtrate-flask');
+  var topLbl = document.getElementById('funnel-top-lbl');
+  var botLbl = document.getElementById('funnel-bot-lbl');
+  var btnS = document.getElementById('btn-take-solid');
+  var btnL = document.getElementById('btn-take-liquid');
+  if (!paper) return;
+
+  if (funnelState.solid) {
+    paper.innerHTML = '<div class="precipitate-cake"></div>';
+    topLbl.innerText = 'Фильтр: ' + db[funnelState.solid].name + ' (' + funnelState.solid + ')';
+    btnS.style.display = 'inline-block';
+  } else {
+    paper.innerHTML = '';
+    topLbl.innerText = 'Фильтр: пусто';
+    btnS.style.display = 'none';
+  }
+
+  if (funnelState.liquid) {
+    flask.innerHTML = '<div class="' + db[funnelState.liquid].vis + '" style="height:40px;"></div>';
+    botLbl.innerText = 'Колба: ' + db[funnelState.liquid].name + ' (' + funnelState.liquid + ')';
+    btnL.style.display = 'inline-block';
+  } else {
+    flask.innerHTML = '';
+    botLbl.innerText = 'Колба: пусто';
+    btnL.style.display = 'none';
+  }
+}
+
 
 function allowDrop(ev, id) { ev.preventDefault(); document.getElementById(id).classList.add('drag-over'); }
 function leaveDrop(id) { document.getElementById(id).classList.remove('drag-over'); }
@@ -995,7 +1410,7 @@ function pourTubes(srcId, dstId) {
   }, 420);
 }
 
-// >>>>>> ОКНО 8: РЕАКЦИИ, СПИРТОВКА И СКЛАД <<<<<<
+// >>>>>> ОКНО 8: РЕАКЦИИ, СПИРТОВКА И СКЛАД (ЧАСТЬ 1) <<<<<<
 
 var gear = {
   gloves: { name: 'Не надеты', dur: 0, max: 0 },
@@ -1038,7 +1453,7 @@ function checkReaction(tubeId) {
   var isHot = (tubeId === 3 && burnerOn);
 
   if ((a === 'H2O' && b === 'H2SO4') || (a === 'H2SO4' && b === 'H2O')) {
-    t.items = ['H2SO4']; t.ready = 'H2SO4';
+    t.items = ['H2SO4']; t.ready = 'H2SO4'; t.split = null;
     if (a === 'H2O' && b === 'H2SO4') {
       var taken1 = applyDamage(25);
       triggerFX(tubeId, 'fx-flash');
@@ -1053,7 +1468,7 @@ function checkReaction(tubeId) {
   }
 
   if ((a === 'Na' && b === 'H2O') || (a === 'H2O' && b === 'Na')) {
-    t.items = ['NaOH']; t.ready = 'NaOH';
+    t.items = ['NaOH']; t.ready = 'NaOH'; t.split = null;
     if (isHot) {
       var taken2 = applyDamage(35);
       triggerFX(tubeId, 'fx-flash');
@@ -1073,10 +1488,20 @@ function checkReaction(tubeId) {
   var cond = isHot ? 'heat' : 'cold';
   var r = recipes[pair.join('+') + '+' + cond];
 
-  if (r) {
+   if (r) {
     triggerFX(tubeId, r.fx);
-    t.items = [r.res]; t.ready = r.res;
-    showInfo(r.res, true, r.msg + ' (Готовый реактив можно перетащить обратно на Склад!)');
+    if (r.split) {
+      t.items = [r.split[0], r.split[1]];
+      t.ready = null;
+      t.split = r.split;
+      document.getElementById('info').innerText = '📖 Справочник химика:\n⚗️ ' + r.msg;
+    } else {
+      t.items = [r.res];
+      t.ready = r.res;
+      t.split = null;
+      if (r.gas) captureGas(r.gas);
+      showInfo(r.res, true, r.msg + ' (Готовый реактив можно перетащить обратно на Склад!)');
+    }
     updateUI();
   } else {
     var altKey = pair.join('+') + '+' + (isHot ? 'cold' : 'heat');
@@ -1089,6 +1514,34 @@ function checkReaction(tubeId) {
     }
     updateUI();
   }
+}
+
+var hoodTimer = null;
+function captureGas(gasSym) {
+  inv[gasSym] = (inv[gasSym] || 0) + 1;
+  var banner = document.getElementById('hood-banner');
+  if (!banner) return;
+  banner.innerText = '💨 Вытяжка захватила газ ' + db[gasSym].name + ' (' + gasSym + ') и отправила на Склад!';
+  banner.classList.add('show');
+  if (hoodTimer) clearTimeout(hoodTimer);
+  hoodTimer = setTimeout(function() { banner.classList.remove('show'); }, 4000);
+}
+
+function checkDecomposition() {
+  var t = tubes[3];
+  if (!burnerOn || t.items.length !== 1) return false;
+  var sub = t.items[0];
+  var d = decomp[sub];
+  if (!d) return false;
+
+  triggerFX(3, d.fx);
+  t.items = [d.res];
+  t.ready = d.res;
+  t.split = null;
+  if (d.gas) captureGas(d.gas);
+  showInfo(d.res, true, d.msg);
+  updateUI();
+  return true;
 }
 
 function triggerFX(tubeId, fxClass) {
@@ -1106,6 +1559,9 @@ function igniteBurner() {
   if (burnerOn && tubes[3].items.length === 2) {
     busy = true;
     setTimeout(function() { busy = false; checkReaction(3); }, 600);
+  } else if (burnerOn && tubes[3].items.length === 1 && decomp[tubes[3].items[0]]) {
+    busy = true;
+    setTimeout(function() { busy = false; checkDecomposition(); }, 600);
   } else if (burnerOn) {
     document.getElementById('info').innerText = '📖 Справочник:\n🔥 Спиртовка зажжена! Она будет гореть, пока ты не нажмешь на неё снова.';
   } else {
@@ -1119,7 +1575,7 @@ function dropOnRack(ev) {
   if (data.indexOf('TUBE:') !== 0) return;
   var srcId = parseInt(data.split(':')[1], 10);
   var t = tubes[srcId];
-  if (t.ready) { inv[t.ready] = (inv[t.ready] || 0) + 1; t.items = []; t.ready = null; updateUI(); }
+  if (t.ready) { inv[t.ready] = (inv[t.ready] || 0) + 1; t.items = []; t.ready = null; t.split = null; updateUI(); }
 }
 
 function renderTube(id) {
@@ -1129,7 +1585,10 @@ function renderTube(id) {
     box.className = 'test-tube has-item'; box.draggable = true;
     box.ondragstart = function(ev) { ev.dataTransfer.setData('text', 'TUBE:' + id); };
     var matter = document.createElement('div');
-    if (t.items.length === 1) {
+    if (t.split) {
+      matter.className = 'sub-precipitate';
+      if (lbl) lbl.innerText = 'Взвесь: ' + t.split[0] + '↓ + ' + t.split[1];
+    } else if (t.items.length === 1) {
       matter.className = db[t.items[0]].vis;
       if (lbl) lbl.innerText = db[t.items[0]].name + ' (' + t.items[0] + ')';
     } else {
@@ -1142,6 +1601,7 @@ function renderTube(id) {
     if (lbl) lbl.innerText = 'Пробирка ' + id;
   }
 }
+// >>>>>> ОКНО 8: ИНТЕРФЕЙС, ЗАДАНИЯ И СОХРАНЕНИЯ (ЧАСТЬ 2) <<<<<<
 
 function updateUI() {
   document.getElementById('money').innerText = money;
@@ -1185,7 +1645,7 @@ function clearTable() {
   if (busy) return;
   for (var id = 1; id <= 3; id++) {
     for (var j = 0; j < tubes[id].items.length; j++) { inv[tubes[id].items[j]] = (inv[tubes[id].items[j]] || 0) + 1; }
-    tubes[id].items = []; tubes[id].ready = null;
+    tubes[id].items = []; tubes[id].ready = null; tubes[id].split = null;
   }
   updateUI();
 }
@@ -1211,8 +1671,6 @@ function openUpdates() {
 function closeUpdates() {
   document.getElementById('updates-modal').className = 'modal-bg';
 }
-
-
 
 function toggleHints() {
   hintsOn = !hintsOn;
@@ -1247,9 +1705,112 @@ function renderGearUI() {
   document.getElementById('bar-goggles').style.width = pctO + '%';
 }
 
+var dailyQuests = { date: '', list: [] };
+
+function getTodayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+
+function ensureDailyQuests() {
+  var today = getTodayStr();
+  if (dailyQuests.date === today && dailyQuests.list.length === 4) return;
+
+  var pool = [];
+  var baseEls = { 'H': 1, 'Li': 1, 'Be': 1, 'N': 1, 'O': 1, 'Na': 1, 'S': 1 };
+  for (var sym in db) {
+    if (!baseEls[sym]) pool.push(sym);
+  }
+
+  for (var i = pool.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+
+  var chosen = pool.slice(0, 4);
+  var newList = [];
+  for (var k = 0; k < chosen.length; k++) {
+    var el = chosen[k];
+    var reward = Math.round((db[el].price * 1.5) / 5) * 5;
+    newList.push({ el: el, reward: reward, done: false });
+  }
+
+  dailyQuests = { date: today, list: newList };
+  saveGame(false);
+}
+
+function openQuests() {
+  ensureDailyQuests();
+  renderQuestsUI();
+  document.getElementById('quests-modal').className = 'modal-bg open';
+}
+function closeQuests() {
+  document.getElementById('quests-modal').className = 'modal-bg';
+}
+
+function claimQuest(idx) {
+  var q = dailyQuests.list[idx];
+  if (!q || q.done) return;
+  if (!inv[q.el] || inv[q.el] <= 0) {
+    alert('Сначала синтезируй ' + db[q.el].name + ' (' + q.el + ') и перетащи баночку на Склад!');
+    return;
+  }
+  inv[q.el]--;
+  q.done = true;
+  money += q.reward;
+  document.getElementById('info').innerText = '📖 Справочник химика:\n🎉 Задание выполнено! Сдано: ' + db[q.el].name + ' (' + q.el + '). Награда: +' + q.reward + ' ₽!';
+  updateUI();
+  renderQuestsUI();
+}
+
+function renderQuestsUI() {
+  ensureDailyQuests();
+  var box = document.getElementById('quests-list');
+  if (!box) return;
+  box.innerHTML = '';
+  var doneCnt = 0;
+
+  for (var i = 0; i < dailyQuests.list.length; i++) {
+    var q = dailyQuests.list[i];
+    if (q.done) doneCnt++;
+    var item = db[q.el];
+    var hasOnShelf = (inv[q.el] && inv[q.el] > 0);
+
+    var row = document.createElement('div');
+    row.style.cssText = 'background:#f5f6fa; border:2.5px solid #2d3436; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px;';
+    if (q.done) row.style.opacity = '0.65';
+
+    var left = document.createElement('div');
+    left.innerHTML = '<div style="font-weight:bold; font-size:14px;">' + (i + 1) + '. Получить: ' + item.name + ' (' + q.el + ')</div>' +
+                     '<div style="font-size:12px; color:#636e72; margin-top:2px;">Награда: <b style="color:#00b894;">+' + q.reward + ' ₽</b>' +
+                     (q.done ? '' : (hasOnShelf ? ' • <span style="color:#0984e3; font-weight:bold;">Есть на складе!</span>' : ' • Нет на складе')) + '</div>';
+
+    var right = document.createElement('div');
+    if (q.done) {
+      right.innerHTML = '<span style="background:#00b894; color:#fff; border:2px solid #2d3436; border-radius:8px; padding:5px 10px; font-weight:bold; font-size:12px;">✅ Выполнено</span>';
+    } else {
+      var btn = document.createElement('button');
+      btn.className = 'action';
+      btn.innerText = hasOnShelf ? 'Сдать +' + q.reward + '₽' : 'Не готово';
+      btn.style.background = hasOnShelf ? '#00b894' : '#dfe6e9';
+      btn.style.color = hasOnShelf ? '#fff' : '#636e72';
+      btn.style.fontSize = '12px';
+      btn.onclick = (function(index) { return function() { claimQuest(index); }; })(i);
+      right.appendChild(btn);
+    }
+
+    row.appendChild(left);
+    row.appendChild(right);
+    box.appendChild(row);
+  }
+
+  var badge = document.getElementById('quest-done-count');
+  if (badge) badge.innerText = doneCnt;
+}
+
 function saveGame(manual) {
   try {
-    var data = { money: money, hp: hp, inv: inv, hintsOn: hintsOn, gear: gear };
+    var data = { money: money, hp: hp, inv: inv, hintsOn: hintsOn, gear: gear, dailyQuests: dailyQuests };
     localStorage.setItem('chemlab_save_v1', JSON.stringify(data));
     if (manual) document.getElementById('save-status').innerText = '✅ Игра успешно сохранена!';
   } catch (e) {}
@@ -1264,6 +1825,7 @@ function loadGame() {
     if (typeof data.hp === 'number') hp = data.hp;
     if (data.inv) inv = data.inv;
     if (data.gear) gear = data.gear;
+    if (data.dailyQuests && data.dailyQuests.date) dailyQuests = data.dailyQuests;
     if (typeof data.hintsOn === 'boolean') {
       hintsOn = data.hintsOn;
       document.getElementById('info').style.display = hintsOn ? 'block' : 'none';
@@ -1281,13 +1843,14 @@ var origUpdateUI = updateUI;
 updateUI = function() {
   origUpdateUI();
   renderGearUI();
+  renderFunnelUI();
+  renderQuestsUI();
   saveGame(false);
 };
 
 loadGame();
+ensureDailyQuests();
 updateUI();
-
-
 </script>
 <!-- ========================================== -->
 <!-- >>>>>> НАЧАЛО ОКНА 9: МОБИЛЬНЫЙ РЕЖИМ <<<<<< -->
@@ -1413,6 +1976,13 @@ updateUI();
       clearPick();
       var t = tubes[srcId];
       if (t.ready) { inv[t.ready] = (inv[t.ready] || 0) + 1; t.items = []; t.ready = null; updateUI(); }
+    }
+  };
+  window.tapFunnel = function() {
+    if (picked && picked.type === 'TUBE') {
+      var srcId = picked.val;
+      clearPick();
+      filterTube(srcId);
     }
   };
 })();
