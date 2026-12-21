@@ -66,7 +66,7 @@
   .jar-title { font-weight: bold; font-size: 14px; color: #2d3436; }
   .jar-sub { font-size: 10px; color: #636e72; margin-bottom: 4px; }
 
-  /* ВЫДВИЖНАЯ ВОРОНКА СПРАВА */
+    /* ВЫДВИЖНАЯ ВОРОНКА СПРАВА */
   .funnel-rack {
     position: absolute; top: 12px; bottom: 12px; right: -315px; width: 285px;
     background: #353b48; border: 4px solid #2d3436; border-radius: 14px 0 0 14px;
@@ -75,41 +75,65 @@
     display: flex; flex-direction: column; padding: 10px; box-sizing: border-box;
   }
   .funnel-rack.open { right: 0; }
-   .funnel-stage {
+  .funnel-stage {
     flex: 1; background: #2f3640; border: 3px solid #1e272e; border-radius: 10px;
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    padding: 8px; position: relative; overflow-y: auto; gap: 6px;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: space-between; padding: 8px;
+    position: relative; overflow-y: auto; gap: 6px;
   }
   .funnel-dropzone {
-    width: 150px; height: 145px; margin: 0 auto; display: flex; flex-direction: column; align-items: center;
+    width: 156px; height: 148px; margin: 0 auto;
+    display: flex; flex-direction: column; align-items: center;
     cursor: pointer; transition: transform 0.2s; position: relative;
   }
   .funnel-dropzone.drag-over { transform: scale(1.06); }
+  /* Верхний ободок воронки */
+  .funnel-dropzone::before {
+    content: ''; width: 136px; height: 7px;
+    background: #dfe6e9; border: 2.5px solid #2d3436;
+    border-radius: 6px; z-index: 4; margin-bottom: -2px;
+  }
+  /* Металлическое кольцо-держатель */
+  .funnel-dropzone::after {
+    content: ''; position: absolute; top: 46px; left: 10px; right: 10px;
+    height: 8px; background: #636e72; border: 2px solid #2d3436;
+    border-radius: 4px; z-index: 1;
+  }
   .funnel-cone {
-    width: 126px; height: 78px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.45) 0%, rgba(116,185,255,0.22) 100%);
-    border: 3.5px solid #dfe6e9; border-bottom: none;
-    clip-path: polygon(0 0, 100% 0, 62% 100%, 38% 100%);
-    position: relative; display: flex; align-items: flex-end; justify-content: center;
+    width: 128px; height: 78px; z-index: 2;
+    background: linear-gradient(
+      115deg, rgba(255,255,255,0.6) 0%,
+      rgba(255,255,255,0.22) 55%, rgba(116,185,255,0.32) 100%
+    );
+    border-left: 3.5px solid #2d3436; border-right: 3.5px solid #2d3436;
+    clip-path: polygon(0 0, 100% 0, 61% 100%, 39% 100%);
+    position: relative; display: flex;
+    align-items: flex-end; justify-content: center;
   }
   .filter-paper {
-    width: 96px; height: 60px; background: #fffdf5;
-    border-top: 3px dashed #b2bec3;
-    clip-path: polygon(4% 0, 96% 0, 62% 100%, 38% 100%);
-    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px;
+    width: 98px; height: 62px;
+    background: repeating-linear-gradient(
+      90deg, #fffdf5 0px, #fffdf5 12px, #f1ebd9 12px, #f1ebd9 15px
+    );
+    border-top: 2.5px dashed #b2bec3;
+    clip-path: polygon(3% 0, 97% 0, 61% 100%, 39% 100%);
+    display: flex; align-items: flex-end;
+    justify-content: center; padding-bottom: 4px;
   }
   .precipitate-cake {
-    width: 44px; height: 22px; background: radial-gradient(circle at 40% 30%, #ffffff, #dfe6e9 75%);
-    border: 2px solid #636e72; border-radius: 40% 40% 50% 50%;
+    width: 44px; height: 22px;
+    background: radial-gradient(circle at 40% 30%, #ffffff, #dfe6e9 75%);
+    border: 2px solid #2d3436; border-radius: 40% 40% 50% 50%;
   }
   .funnel-stem {
-    width: 18px; height: 46px;
-    background: linear-gradient(90deg, rgba(255,255,255,0.45), rgba(116,185,255,0.25));
-    border-left: 3.5px solid #dfe6e9; border-right: 3.5px solid #dfe6e9;
-    position: relative;
+    width: 18px; height: 46px; z-index: 2;
+    background: linear-gradient(90deg, rgba(255,255,255,0.55), rgba(116,185,255,0.3));
+    border-left: 3px solid #2d3436; border-right: 3px solid #2d3436;
+    border-bottom: 2.5px solid #2d3436; position: relative;
   }
   .drip-stream {
-    position: absolute; left: 5px; top: 0; width: 6px; height: 64px;
+    position: absolute; left: 4px; top: 0;
+    width: 6px; height: 64px;
     background: #00cec9; border-radius: 4px; opacity: 0;
   }
   .drip-stream.active { animation: dripFlow 0.75s ease-in-out; }
@@ -118,19 +142,71 @@
     50% { opacity: 1; transform: scaleY(1); transform-origin: top; }
     100% { opacity: 0; transform: translateY(20px) scaleY(0.4); }
   }
+
+  /* Приёмная колба Эрленмейера */
+  .flask-wrap {
+    position: relative; display: flex; flex-direction: column;
+    align-items: center; cursor: pointer;
+  }
+  .flask-neck-rim {
+    width: 44px; height: 7px; background: #dfe6e9;
+    border: 2.5px solid #2d3436; border-radius: 5px;
+    z-index: 3; margin-bottom: -2px;
+  }
   .erlenmeyer-flask {
-    width: 108px; height: 84px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.38), rgba(116,185,255,0.18));
-    border: 3.5px solid #dfe6e9; border-radius: 14px 14px 26px 26px;
-    clip-path: polygon(32% 0, 68% 0, 100% 82%, 94% 100%, 6% 100%, 0 82%);
-    display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
-    overflow-y: auto; position: relative;
+    width: 112px; height: 86px; position: relative;
+    background: linear-gradient(
+      115deg, rgba(255,255,255,0.5) 0%,
+      rgba(255,255,255,0.18) 55%, rgba(116,185,255,0.28) 100%
+    );
+    border: 3px solid #2d3436; border-top: none;
+    border-radius: 8px 8px 24px 24px;
+    clip-path: polygon(31% 0, 69% 0, 100% 80%, 94% 100%, 6% 100%, 0 80%);
+    display: flex; flex-direction: column;
+    justify-content: flex-end; align-items: center; overflow: hidden;
   }
-  .sub-precipitate {
-    width: 100%; height: 54px;
-    background: linear-gradient(180deg, #74b9ff 0%, #0984e3 68%, #ffffff 72%, #dfe6e9 100%);
-    border-top: 3px solid #dfe6e9;
+  .erlenmeyer-flask::after {
+    content: ''; position: absolute; right: 24px; top: 28px;
+    width: 8px; height: 36px; pointer-events: none; z-index: 4;
+    background: repeating-linear-gradient(
+      180deg, #2d3436 0px, #2d3436 2px, transparent 2px, transparent 9px
+    );
+    opacity: 0.45;
   }
+
+    /* ВЕНТИЛЯЦИОННАЯ РЕШЁТКА НА СТЕНЕ */
+  .wall-hood {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 170px; height: 34px;
+    background: #dfe6e9; border: 3px solid #2d3436; border-radius: 8px;
+    box-shadow: 0 3px 0 #b2bec3;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 10px; box-sizing: border-box;
+    z-index: 5; pointer-events: none;
+  }
+  .hood-grille {
+    flex: 1; height: 20px; margin-right: 8px;
+    background: repeating-linear-gradient(
+      180deg, #2d3436 0px, #2d3436 2.5px, #636e72 2.5px, #636e72 5px
+    );
+    border: 1.5px solid #2d3436; border-radius: 4px;
+  }
+  .hood-led {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #636e72; border: 2px solid #2d3436;
+    transition: 0.25s;
+  }
+  .wall-hood.sucking .hood-led {
+    background: #55efc4; box-shadow: 0 0 8px #00b894;
+  }
+  .wall-hood.sucking {
+    animation: hoodHum 0.18s infinite alternate;
+  }
+  @keyframes hoodHum {
+    from { transform: translateX(-50%) scale(1); }
+    to { transform: translateX(-50%) scale(1.02); }
+  }
+
   /* ВСПЛЫВАЮЩЕЕ ОКНО ВЫТЯЖКИ СВЕРХУ */
   .hood-banner {
     position: absolute; top: -70px; left: 50%; transform: translateX(-50%);
@@ -140,8 +216,11 @@
     transition: top 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     display: flex; align-items: center; gap: 8px; white-space: nowrap;
   }
-  .hood-banner.show { top: 14px; }
+  .hood-banner.show { top: 52px; }
+
 /* >>>>>> КОНЕЦ ОКНА 1 <<<<<< */
+
+
 /* ========================================== */
 /* >>>>>> НАЧАЛО ОКНА 2: ТАБЛИЦЫ И ШКАФ <<<<<< */
 /* ========================================== */
@@ -222,135 +301,564 @@
   .flask.o { background: #fab1a0; width: 22px; }
 
 /* >>>>>> КОНЕЦ ОКНА 2 <<<<<< */
+
 /* ========================================== */
 /* >>>>>> НАЧАЛО ОКНА 3: СТОЛ И ШТАТИВЫ <<<<<< */
 /* ========================================== */
 
   .lab-table {
     position: absolute; bottom: 0; left: 0; right: 0; height: 58%;
-    background: #57606f; border-top: 12px solid #2d3436; padding: 12px 20px;
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: linear-gradient(180deg, #636e72 0%, #4b5259 100%);
+    border-top: 12px solid #2d3436; padding: 12px 20px;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    box-shadow: inset 0 6px 0 rgba(255,255,255,0.1);
   }
   .workspace {
-    display: flex; justify-content: center; align-items: stretch; gap: 45px;
-    width: 100%; max-width: 860px;
+    display: flex; justify-content: center; align-items: stretch;
+    gap: 38px; width: 100%; max-width: 880px;
   }
 
-  /* Общий стиль обеих рабочих зон на столе (выровнены по высоте и верхним подписям) */
   .station-box {
-    flex: 1; background: rgba(45, 52, 54, 0.35); border: 3px solid #2d3436; border-radius: 14px;
-    padding: 10px 18px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    flex: 1; background: rgba(30, 39, 46, 0.42);
+    border: 3px solid #2d3436; border-radius: 14px;
+    padding: 10px 16px; display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.08);
   }
   .station-title {
-    color: #ffeaa7; font-size: 13px; font-weight: bold; margin-bottom: 8px;
+    color: #ffeaa7; font-size: 13px;
+    font-weight: bold; margin-bottom: 6px;
   }
 
-  .tubes-row { display: flex; gap: 36px; align-items: flex-end; margin: auto 0; }
-  .tube-slot { display: flex; flex-direction: column; align-items: center; width: 120px; }
-
+  /* Ряд левых штативов */
+  .tubes-row {
+    display: flex; gap: 28px;
+    align-items: flex-end; margin: auto 0;
+  }
+  .tube-slot {
+    display: flex; flex-direction: column;
+    align-items: center; width: 135px;
+  }
+  .mini-rig {
+    position: relative; width: 124px; height: 156px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+  }
+  .mini-base {
+    width: 112px; height: 12px; background: #2d3436;
+    border-radius: 5px; box-shadow: 0 3px 0 #1e272e;
+  }
+  .mini-rod {
+    position: absolute; left: 16px; bottom: 12px;
+    width: 8px; height: 136px; background: #b2bec3;
+    border: 2px solid #2d3436; border-radius: 4px;
+  }
+  .mini-arm {
+    position: absolute; left: 24px; top: 64px;
+    width: 34px; height: 8px; background: #636e72;
+    border: 2px solid #2d3436;
+  }
+  /* Металлическая лапка-зажим (не перекрывает дно!) */
+  .claw-grip {
+    position: absolute; left: 54px; top: 58px;
+    width: 54px; height: 18px;
+    background: linear-gradient(180deg, #dfe6e9, #b2bec3);
+    border: 2.5px solid #2d3436; border-radius: 6px;
+    z-index: 6; pointer-events: none;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+  }
+  .claw-grip::after {
+    content: ''; position: absolute; left: -6px; top: 3px;
+    width: 6px; height: 8px; background: #2d3436; border-radius: 2px;
+  }
+  /* Пробирки */
   .test-tube {
-    width: 44px; height: 112px; background: rgba(255,255,255,0.28);
-    border: 3.5px solid #2d3436; border-top: 5px solid #dfe6e9;
-    border-radius: 6px 6px 24px 24px;
-    position: relative; overflow: hidden; display: flex; flex-direction: column;
+    width: 44px; height: 116px;
+    background: linear-gradient(
+      90deg, rgba(255,255,255,0.42) 0%,
+      rgba(255,255,255,0.16) 55%, rgba(116,185,255,0.24) 100%
+    );
+    border: 3px solid #2d3436; border-top: none;
+    border-radius: 3px 3px 22px 22px;
+    position: relative; overflow: visible;
+    display: flex; flex-direction: column;
     justify-content: flex-end; align-items: center;
-    box-shadow: inset -5px 0 0 rgba(255,255,255,0.25), 0 4px 0 #2d3436;
-    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    box-shadow: inset -4px 0 0 rgba(255,255,255,0.25), 0 3px 0 rgba(0,0,0,0.25);
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    z-index: 4;
   }
+  /* Утолщённый ободок горлышка */
+  .test-tube::before {
+    content: ''; position: absolute; top: -5px; left: -5px; right: -5px;
+    height: 6px; background: #dfe6e9;
+    border: 2.5px solid #2d3436; border-radius: 5px;
+  }
+  /* Мерные риски (мл) на стекле */
+  .test-tube::after {
+    content: ''; position: absolute; right: 5px; top: 24px;
+    width: 7px; height: 42px; pointer-events: none; z-index: 7;
+    background: repeating-linear-gradient(
+      180deg, #2d3436 0px, #2d3436 2px, transparent 2px, transparent 10px
+    );
+    opacity: 0.45;
+  }
+  .mini-rig .test-tube { position: absolute; left: 59px; bottom: 26px; }
   .test-tube.has-item { cursor: grab; }
-  .test-tube.has-item:hover { transform: translateY(-4px); border-color: #74b9ff; }
-  .test-tube.drag-over { border-color: #ffeaa7; background: rgba(255, 234, 167, 0.45); transform: scale(1.08); }
+  .test-tube.has-item:hover { transform: translateY(-3px); border-color: #74b9ff; }
+  .test-tube.drag-over {
+    border-color: #ffeaa7;
+    box-shadow: 0 0 14px rgba(255, 234, 167, 0.85);
+    transform: scale(1.06);
+  }
+  .test-tube.heating-glow {
+    border-color: #e17055;
+    box-shadow: 0 8px 16px rgba(230, 126, 34, 0.75);
+  }
   .test-tube.pour-anim { animation: pourTilt 0.5s ease-in-out; }
   @keyframes pourTilt {
     0%, 100% { transform: rotate(0deg); }
     45% { transform: rotate(42deg) translateY(-10px); }
   }
-  .tube-label { font-size: 11px; font-weight: bold; margin-top: 6px; color: #fff; text-shadow: 1px 1px 0 #2d3436; min-height: 26px; }
+  .test-tube.shake-anim { animation: tubeShake 0.45s ease-in-out; }
+  @keyframes tubeShake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+    75% { transform: rotate(-4deg); }
+  }
+  .tube-label {
+    font-size: 11px; font-weight: bold; margin-top: 6px;
+    color: #fff; text-shadow: 1px 1px 0 #2d3436; min-height: 26px;
+  }
 
-  /* Правый штатив с крепежом и спиртовкой внутри своей карточки */
+  /* Правый штатив и спиртовка */
   .clamp-rig {
-    position: relative; width: 190px; height: 195px;
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    position: relative; width: 190px; height: 196px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
   }
-  .stand-base { width: 150px; height: 14px; background: #2d3436; border-radius: 6px; }
-  .stand-rod { position: absolute; left: 22px; bottom: 14px; width: 10px; height: 175px; background: #b2bec3; border: 2.5px solid #2d3436; border-radius: 4px; }
-  .stand-arm { position: absolute; left: 32px; top: 48px; width: 64px; height: 10px; background: #636e72; border: 2.5px solid #2d3436; }
+  .stand-base {
+    width: 154px; height: 14px; background: #2d3436;
+    border-radius: 6px; box-shadow: 0 3px 0 #1e272e;
+  }
+  .stand-rod {
+    position: absolute; left: 22px; bottom: 14px;
+    width: 10px; height: 176px; background: #b2bec3;
+    border: 2.5px solid #2d3436; border-radius: 4px;
+  }
+  .stand-arm {
+    position: absolute; left: 32px; top: 58px;
+    width: 52px; height: 10px; background: #636e72;
+    border: 2.5px solid #2d3436;
+  }
   .clamp-ring {
-    position: absolute; left: 76px; top: 8px; width: 54px; height: 120px;
-    border: 3px dashed #ffeaa7; border-radius: 12px 12px 28px 28px;
+    position: absolute; left: 76px; top: 8px;
+    width: 56px; height: 120px; border-radius: 12px;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(255, 234, 167, 0.1); transition: 0.2s;
+    transition: 0.2s;
   }
-  .clamp-ring.drag-over { background: rgba(255, 234, 167, 0.4); transform: scale(1.06); }
+  .clamp-ring .claw-grip { left: 1px; top: 46px; }
+  .clamp-ring.drag-over {
+    background: rgba(255, 234, 167, 0.25); transform: scale(1.06);
+  }
 
+  /* Спиртовка со стеклянным бачком */
   .burner-btn {
-    position: absolute; left: 78px; bottom: 14px; width: 50px;
-    display: flex; flex-direction: column; align-items: center; cursor: pointer;
-    transition: transform 0.15s;
+    position: absolute; left: 77px; bottom: 14px; width: 54px;
+    display: flex; flex-direction: column; align-items: center;
+    cursor: pointer; transition: transform 0.15s; z-index: 5;
   }
-  .burner-btn:hover { transform: scale(1.08); }
+  .burner-btn:hover { transform: scale(1.06); }
   .flame {
-    width: 24px; height: 32px;
-    background: radial-gradient(circle at 50% 80%, #fff 15%, #ffeaa7 45%, #e17055 80%, transparent 100%);
-    border-radius: 50% 50% 25% 25%; opacity: 0; transition: 0.2s; animation: flicker 0.25s infinite alternate;
+    width: 24px; height: 34px; margin-bottom: -3px;
+    background: radial-gradient(
+      circle at 50% 80%, #fff 15%, #ffeaa7 45%, #e17055 80%, transparent 100%
+    );
+    border-radius: 50% 50% 25% 25%; opacity: 0;
+    transition: 0.2s; animation: flicker 0.25s infinite alternate;
   }
   .flame.burning { opacity: 1; }
-  @keyframes flicker { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.15, 0.9) rotate(3deg); } }
-  .burner-body { width: 46px; height: 22px; background: #00cec9; border-radius: 10px 10px 4px 4px; border: 2.5px solid #2d3436; box-shadow: inset 0 -4px 0 #00a8ff; }
-  .burner-wick { width: 8px; height: 6px; background: #fff; border: 1.5px solid #2d3436; }
+  @keyframes flicker {
+    from { transform: scale(1) rotate(-3deg); }
+    to { transform: scale(1.15, 0.9) rotate(3deg); }
+  }
+  .burner-wick {
+    width: 10px; height: 7px;
+    background: linear-gradient(90deg, #f1c40f, #d4ac0d);
+    border: 2px solid #2d3436; border-radius: 2px;
+  }
+  .burner-body {
+    width: 48px; height: 24px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.6) 30%, #74b9ff 35%, #0984e3 100%);
+    border-radius: 12px 12px 5px 5px; border: 2.5px solid #2d3436;
+    box-shadow: inset 3px 0 0 rgba(255,255,255,0.45);
+  }
 
 /* >>>>>> КОНЕЦ ОКНА 3 <<<<<< */
+
 /* ========================================== */
 /* >>>>>> НАЧАЛО ОКНА 4: ВЕЩЕСТВА И ПЛАНШЕТ <<<<<< */
 /* ========================================== */
 
-  .sub-metal { width: 26px; height: 22px; margin-bottom: 6px; background: linear-gradient(135deg, #f5f6fa 0%, #b2bec3 45%, #636e72 100%); border: 2px solid #2d3436; border-radius: 4px; }
-  .sub-powder { width: 36px; height: 26px; margin-bottom: 2px; background: radial-gradient(circle at 30% 30%, #ffeaa7, #f1c40f 65%, #d4ac0d 100%); border: 2px solid #2d3436; border-radius: 40% 40% 14px 14px; }
-  .sub-gas-h { width: 30px; height: 30px; margin-bottom: 35px; background: radial-gradient(circle at 35% 35%, #fff, #74b9ff 65%, #0984e3 100%); border: 2px solid #2d3436; border-radius: 50%; }
-  .sub-gas-o { width: 30px; height: 30px; margin-bottom: 35px; background: radial-gradient(circle at 35% 35%, #fff, #ff7675 65%, #d63031 100%); border: 2px solid #2d3436; border-radius: 50%; }
-  .sub-gas-so2 { width: 34px; height: 42px; margin-bottom: 25px; background: radial-gradient(circle at 40% 35%, #fff, #b2bec3 75%); border: 2px solid #2d3436; border-radius: 45%; }
-  .sub-liq-water { width: 100%; height: 48px; background: #00cec9; border-top: 3px solid #81ecec; }
-  .sub-liq-acid { width: 100%; height: 48px; background: #fdcb6e; border-top: 3px solid #ffeaa7; }
-  .sub-liq-alkali { width: 100%; height: 48px; background: #a29bfe; border-top: 3px solid #dcdde1; }
-  .sub-salt { width: 36px; height: 24px; margin-bottom: 2px; background: #fff; border: 2px solid #2d3436; border-radius: 40% 40% 14px 14px; }
-  .sub-mix { width: 100%; height: 56px; background: repeating-linear-gradient(45deg, #74b9ff, #74b9ff 8px, #ffeaa7 8px, #ffeaa7 16px); border-top: 3px solid #fff; }
+  .sub-item {
+    position: relative;
+    box-sizing: border-box;
+    flex-shrink: 0;
+  }
 
-  .fx-layer { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 20; }
-  .fx-flash { width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle, #fff 15%, #ffeaa7 45%, #ff7675 75%, transparent 100%); animation: popFlash 0.65s ease-out forwards; }
-  @keyframes popFlash { 0% { transform: scale(0.2); opacity: 1; } 60% { transform: scale(1.3); opacity: 0.95; } 100% { transform: scale(1.5); opacity: 0; } }
-  .fx-smoke { width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle, #dfe6e9 30%, #b2bec3 70%, transparent 100%); border: 2px solid #2d3436; animation: riseSmoke 0.8s ease-out forwards; }
-  @keyframes riseSmoke { 0% { transform: translateY(10px) scale(0.4); opacity: 1; } 100% { transform: translateY(-40px) scale(1.3); opacity: 0; } }
+  /* 1. МЕТАЛЛЫ */
+  .sub-metal-alkali {
+    width: 34px; height: 26px; margin-bottom: 3px;
+    background: linear-gradient(180deg, rgba(255,234,167,0.45), rgba(253,203,110,0.65));
+    border: 1.5px solid #d4ac0d;
+    border-radius: 6px 6px 12px 12px;
+    display: flex; align-items: flex-end;
+    justify-content: center; padding-bottom: 3px;
+  }
+  .sub-metal-alkali::after {
+    content: ''; width: 22px; height: 14px;
+    background: linear-gradient(135deg, #fff, #dfe6e9 55%, #b2bec3);
+    border: 2px solid #2d3436;
+    border-radius: 3px 7px 4px 5px;
+    box-shadow: inset 2px 2px 0 #fff;
+  }
+  .sub-metal-be {
+    width: 32px; height: 18px; margin-bottom: 4px;
+    background: radial-gradient(circle at 25% 35%, #dfe6e9, #636e72 70%);
+    border: 2px solid #2d3436;
+    border-radius: 8px 10px 6px 6px;
+    box-shadow: inset -3px -2px 0 #2d3436;
+  }
+  .sub-metal-fe {
+    width: 36px; height: 20px; margin-bottom: 3px;
+    background: repeating-linear-gradient(
+      125deg, #636e72, #636e72 3px, #2d3436 3px,
+      #2d3436 6px, #b2bec3 6px, #b2bec3 8px
+    );
+    border: 2px solid #2d3436;
+    border-radius: 45% 50% 10px 10px;
+  }
+  .sub-metal-cu {
+    width: 34px; height: 20px; margin-bottom: 4px;
+    background: radial-gradient(circle at 30% 30%, #ffcccc 10%, #e17055 55%, #b33939);
+    border: 2px solid #2d3436;
+    border-radius: 9px 7px 10px 8px;
+    box-shadow: inset 2px 2px 0 rgba(255,255,255,0.45);
+  }
+  .sub-metal-ag {
+    width: 32px; height: 19px; margin-bottom: 4px;
+    background: linear-gradient(135deg, #fff, #f5f6fa 40%, #b2bec3 75%, #fff);
+    border: 2px solid #2d3436;
+    border-radius: 50% 45% 40% 45%;
+    box-shadow: inset 3px 2px 0 #fff;
+  }
+  .sub-metal-au {
+    width: 34px; height: 18px; margin-bottom: 4px;
+    background: linear-gradient(135deg, #fff200, #f1c40f 50%, #d4ac0d);
+    border: 2px solid #2d3436;
+    border-radius: 5px 5px 3px 3px;
+    clip-path: polygon(12% 0%, 88% 0%, 100% 100%, 0% 100%);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.7);
+  }
 
-  .tablet { flex: 1; width: 100%; box-sizing: border-box; background: #2d3436; border-radius: 22px; padding: 14px 20px; border: 4px solid #1e272e; box-shadow: 0 5px 0 #636e72; display: flex; flex-direction: column; min-height: 0; }
-  .tablet-screen { flex: 1; background: #f5f6fa; border-radius: 14px; padding: 16px 24px; overflow-y: auto; border: 2.5px solid #2d3436; position: relative; }
-  .tablet-list { display: flex; flex-direction: column; gap: 10px; max-width: 820px; margin: 12px auto; }
-  .el-row-card { background: #fff; border: 2.5px solid #2d3436; border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; text-align: left; box-shadow: 3px 3px 0 #dfe6e9; cursor: pointer; transition: 0.15s; }
+  /* 2. ТВЕРДЫЕ НЕМЕТАЛЛЫ */
+  .sub-nonmetal-s {
+    width: 36px; height: 24px; margin-bottom: 2px;
+    background: radial-gradient(circle at 35% 30%, #fff200, #f1c40f 65%, #d4ac0d);
+    border: 2px solid #2d3436;
+    clip-path: polygon(15% 100%, 5% 45%, 30% 10%, 55% 25%, 78% 5%, 95% 50%, 85% 100%);
+  }
+  .sub-nonmetal-c {
+    width: 36px; height: 22px; margin-bottom: 2px;
+    background: radial-gradient(circle at 30% 30%, #636e72 8%, #2d3436 55%, #1e272e);
+    border: 2px solid #1e272e;
+    border-radius: 35% 45% 25% 30%;
+    box-shadow: inset 3px 2px 0 rgba(255,255,255,0.18);
+  }
+
+  /* 3. ГАЗЫ */
+  @keyframes gasFloat {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-4px) scale(1.04); }
+  }
+  .sub-gas {
+    width: 34px; height: 48px; margin-bottom: 26px;
+    border-radius: 16px; position: relative;
+    animation: gasFloat 2.4s ease-in-out infinite;
+    border: 1.5px dashed rgba(45, 52, 54, 0.35);
+  }
+  .sub-gas::before, .sub-gas::after {
+    content: ''; position: absolute;
+    border-radius: 50%; border: 1.5px solid #2d3436;
+  }
+  .sub-gas::before {
+    width: 11px; height: 11px; top: 8px; left: 5px;
+    background: rgba(255,255,255,0.75);
+  }
+  .sub-gas::after {
+    width: 8px; height: 8px; bottom: 10px; right: 6px;
+    background: rgba(255,255,255,0.65);
+  }
+  .gas-light {
+    margin-bottom: 44px;
+    background: radial-gradient(circle, rgba(116,185,255,0.55), rgba(9,132,227,0.15));
+  }
+  .gas-oxy {
+    margin-bottom: 32px;
+    background: radial-gradient(circle, rgba(129,236,236,0.55), rgba(0,206,201,0.15));
+  }
+  .gas-heavy {
+    margin-bottom: 8px;
+    background: radial-gradient(circle, rgba(223,230,233,0.85), rgba(178,190,195,0.45));
+  }
+  .gas-brown {
+    margin-bottom: 12px; border-color: #d35400;
+    background: radial-gradient(circle, rgba(230,126,34,0.82), rgba(211,84,0,0.45));
+  }
+  .gas-nh3 {
+    margin-bottom: 42px;
+    background: radial-gradient(circle, rgba(162,155,254,0.55), rgba(108,92,231,0.18));
+  }
+  /* 4. ЖИДКОСТИ */
+  .sub-liq {
+    width: 100%; height: 50px; position: relative;
+    border-top: 3px solid rgba(255, 255, 255, 0.75);
+    border-radius: 0 0 18px 18px;
+  }
+  .sub-liq::after {
+    content: ''; position: absolute; left: 5px; top: 6px;
+    bottom: 8px; width: 4px;
+    background: rgba(255, 255, 255, 0.45); border-radius: 4px;
+  }
+  .liq-water    { background: linear-gradient(180deg, #81ecec, #00cec9); }
+  .liq-acid     { background: linear-gradient(180deg, #ffeaa7, #fdcb6e); }
+  .liq-h2so4    { background: linear-gradient(180deg, #f5f6fa, #dfe6e9 65%, #b2bec3); border-top-color: #fff; }
+  .liq-alkali   { background: linear-gradient(180deg, #dcdde1, #a29bfe); }
+  .liq-blue     { background: linear-gradient(180deg, #74b9ff, #0984e3); }
+  .liq-darkblue { background: linear-gradient(180deg, #0984e3, #192a56); }
+  .liq-green    { background: linear-gradient(180deg, #55efc4, #00b894); }
+  .liq-rust     { background: linear-gradient(180deg, #fab1a0, #e17055); }
+
+  /* 5. КРИСТАЛЛЫ, ПОРОШКИ И ОСАДКИ */
+  .sub-solid {
+    width: 36px; height: 24px; margin-bottom: 2px;
+    border: 2px solid #2d3436; border-radius: 42% 42% 14px 14px;
+    background-image: radial-gradient(rgba(255,255,255,0.45) 1.5px, transparent 1.5px);
+    background-size: 7px 7px;
+  }
+  .sol-white  { background-color: #ffffff; }
+  .sol-black  {
+    background-color: #2d3436;
+    background-image: radial-gradient(rgba(255,255,255,0.2) 1.5px, transparent 1.5px);
+  }
+  .sol-brown  { background-color: #a04000; }
+  .sol-red    { background-color: #c0392b; }
+  .sol-yellow { background-color: #f9e79f; }
+
+  .sol-gel-blue  { background-color: #0984e3; border-radius: 50% 35% 14px 14px; height: 28px; }
+  .sol-gel-brown { background-color: #b33939; border-radius: 35% 50% 14px 14px; height: 28px; }
+  .sol-gel-green { background-color: #218c74; border-radius: 45% 40% 14px 14px; height: 28px; }
+
+  .sub-mix {
+    width: 100%; height: 52px;
+    border-top: 3px solid rgba(255,255,255,0.8);
+    border-radius: 0 0 18px 18px;
+    background: linear-gradient(
+      180deg, rgba(162,155,254,0.88) 0%,
+      rgba(108,92,231,0.85) 50%,
+      #55efc4 55%, #00b894 100%
+    );
+  }
+    .sub-precipitate {
+    width: 100%; height: 54px;
+    border-top: 3px solid rgba(255,255,255,0.8);
+    border-radius: 0 0 18px 18px;
+    background: linear-gradient(
+      180deg, rgba(129,236,236,0.55) 0%,
+      rgba(0,206,201,0.5) 60%,
+      #dfe6e9 64%, #ffffff 100%
+    );
+  }
+  .precip-blue {
+    background: linear-gradient(
+      180deg, rgba(129,236,236,0.5) 0%,
+      rgba(0,206,201,0.45) 58%,
+      #74b9ff 62%, #0984e3 100%
+    );
+  }
+  .precip-green {
+    background: linear-gradient(
+      180deg, rgba(129,236,236,0.5) 0%,
+      rgba(0,206,201,0.45) 58%,
+      #55efc4 62%, #218c74 100%
+    );
+  }
+  .precip-brown {
+    background: linear-gradient(
+      180deg, rgba(129,236,236,0.5) 0%,
+      rgba(0,206,201,0.45) 58%,
+      #e17055 62%, #a04000 100%
+    );
+  }
+  .precip-black {
+    background: linear-gradient(
+      180deg, rgba(129,236,236,0.5) 0%,
+      rgba(0,206,201,0.45) 58%,
+      #636e72 62%, #1e272e 100%
+    );
+  }
+  .precip-yellow {
+    background: linear-gradient(
+      180deg, rgba(129,236,236,0.5) 0%,
+      rgba(0,206,201,0.45) 58%,
+      #ffeaa7 62%, #f1c40f 100%
+    );
+  }
+  .precip-cu {
+    background: linear-gradient(
+      180deg, rgba(85,239,196,0.6) 0%,
+      rgba(0,184,148,0.55) 58%,
+      #fab1a0 62%, #c0392b 100%
+    );
+  }
+  .precip-ag {
+    background: linear-gradient(
+      180deg, rgba(116,185,255,0.65) 0%,
+      rgba(9,132,227,0.6) 58%,
+      #f5f6fa 62%, #b2bec3 100%
+    );
+  }
+
+
+  /* Миниатюра в баночке Склада */
+  .jar-preview {
+    height: 36px; background: #f1f2f6; border: 1.5px solid #dcdde1;
+    border-radius: 6px; margin: 4px 0; display: flex;
+    align-items: flex-end; justify-content: center; overflow: hidden;
+  }
+  .jar-preview > div {
+    transform: scale(0.78); transform-origin: bottom center;
+    margin-bottom: 2px !important;
+  }
+  .jar-preview .sub-liq {
+    transform: none; height: 24px;
+    border-radius: 0 0 4px 4px; margin-bottom: 0 !important;
+  }
+  .jar-preview .sub-gas {
+    transform: scale(0.68); transform-origin: center;
+    margin-bottom: 0 !important;
+  }
+
+  /* Эффекты и планшет */
+  .fx-layer {
+    position: absolute; inset: 0; pointer-events: none;
+    display: flex; align-items: center; justify-content: center; z-index: 20;
+  }
+  .fx-flash {
+    width: 70px; height: 70px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 15%, #ffeaa7 45%, #ff7675 75%, transparent);
+    animation: popFlash 0.65s ease-out forwards;
+  }
+  @keyframes popFlash {
+    0% { transform: scale(0.2); opacity: 1; }
+    60% { transform: scale(1.3); opacity: 0.95; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+  .fx-smoke {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: radial-gradient(circle, #dfe6e9 30%, #b2bec3 70%, transparent);
+    border: 2px solid #2d3436; animation: riseSmoke 0.8s ease-out forwards;
+  }
+  @keyframes riseSmoke {
+    0% { transform: translateY(10px) scale(0.4); opacity: 1; }
+    100% { transform: translateY(-40px) scale(1.3); opacity: 0; }
+  }
+
+  .tablet {
+    flex: 1; width: 100%; box-sizing: border-box; background: #2d3436;
+    border-radius: 22px; padding: 14px 20px; border: 4px solid #1e272e;
+    box-shadow: 0 5px 0 #636e72; display: flex; flex-direction: column; min-height: 0;
+  }
+  .tablet-screen {
+    flex: 1; background: #f5f6fa; border-radius: 14px; padding: 16px 24px;
+    overflow-y: auto; border: 2.5px solid #2d3436; position: relative;
+  }
+  .tablet-list {
+    display: flex; flex-direction: column; gap: 10px;
+    max-width: 820px; margin: 12px auto;
+  }
+  .el-row-card {
+    background: #fff; border: 2.5px solid #2d3436; border-radius: 12px;
+    padding: 10px 16px; display: flex; align-items: center;
+    justify-content: space-between; text-align: left;
+    box-shadow: 3px 3px 0 #dfe6e9; cursor: pointer; transition: 0.15s;
+  }
   .el-row-card:hover { background: #eef7ff; border-color: #0984e3; transform: translateX(4px); }
   .el-row-left { display: flex; align-items: center; gap: 16px; }
-  .el-icon-box { width: 56px; height: 46px; display: flex; align-items: center; justify-content: center; background: #f1f2f6; border: 2px solid #dcdde1; border-radius: 8px; }
+  .el-icon-box {
+    width: 58px; height: 48px; display: flex; align-items: flex-end;
+    justify-content: center; background: #f1f2f6; border: 2px solid #dcdde1;
+    border-radius: 8px; padding-bottom: 4px; box-sizing: border-box; overflow: hidden;
+  }
   .el-row-title { font-size: 16px; font-weight: bold; color: #2d3436; }
   .el-row-desc { font-size: 13px; color: #636e72; }
 
-  .seller-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(45, 52, 54, 0.75); display: none; align-items: center; justify-content: center; border-radius: 20px; z-index: 20; }
+  .seller-overlay {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(45, 52, 54, 0.75); display: none; align-items: center;
+    justify-content: center; border-radius: 20px; z-index: 20;
+  }
   .seller-overlay.open { display: flex; }
-  .seller-card { background: #fff; border: 3px solid #2d3436; border-radius: 14px; padding: 18px; width: 450px; box-shadow: 5px 5px 0 #2d3436; text-align: left; }
-  .seller-badge { display: inline-block; background: #ffeaa7; border: 2px solid #2d3436; padding: 3px 10px; border-radius: 8px; font-weight: bold; font-size: 14px; margin-bottom: 8px; }
+  .seller-card {
+    background: #fff; border: 3px solid #2d3436; border-radius: 14px;
+    padding: 18px; width: 450px; box-shadow: 5px 5px 0 #2d3436; text-align: left;
+  }
+  .seller-badge {
+    display: inline-block; background: #ffeaa7; border: 2px solid #2d3436;
+    padding: 3px 10px; border-radius: 8px; font-weight: bold; font-size: 14px; margin-bottom: 8px;
+  }
   .seller-badge.rare { background: #ff7675; color: #fff; }
-  .seller-quote { background: #f1f2f6; border-left: 4px solid #0984e3; padding: 8px 10px; font-style: italic; font-size: 13px; margin: 8px 0 14px 0; border-radius: 4px; }
+  .seller-quote {
+    background: #f1f2f6; border-left: 4px solid #0984e3; padding: 8px 10px;
+    font-style: italic; font-size: 13px; margin: 8px 0 14px 0; border-radius: 4px;
+  }
 
-  button.action { padding: 7px 14px; margin: 2px; border: 2px solid #2d3436; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: 0 3px 0 #2d3436; }
+  button.action {
+    padding: 7px 14px; margin: 2px; border: 2px solid #2d3436;
+    border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: 0 3px 0 #2d3436;
+  }
   button.action:active { transform: translateY(2px); box-shadow: 0 1px 0 #2d3436; }
   .btn-buy { background: #0984e3; color: #fff; font-size: 14px; }
   .btn-clear { background: #dfe6e9; color: #2d3436; font-size: 12px; }
   .btn-sell { background: #d63031; color: #fff; font-size: 11px; padding: 3px 8px; }
 
   #info {
-    margin: 0 16px 12px 16px; background: #fff; border: 3px solid #2d3436; border-left: 8px solid #00b894;
-    text-align: left; padding: 10px 16px; border-radius: 10px; line-height: 1.4; white-space: pre-line;
+    margin: 0 16px 12px 16px; background: #fff; border: 3px solid #2d3436;
+    border-left: 8px solid #00b894; text-align: left; padding: 10px 16px;
+    border-radius: 10px; line-height: 1.4; white-space: pre-line;
     box-shadow: 0 3px 0 #b2bec3; flex-shrink: 0; font-size: 13.5px;
   }
 
+  .fx-bubbles {
+    width: 36px; height: 70px; position: relative;
+  }
+  .fx-bubbles::before, .fx-bubbles::after {
+    content: ''; position: absolute; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9); border: 2px solid #0984e3;
+    animation: bubbleUp 0.8s ease-out forwards;
+  }
+  .fx-bubbles::before { width: 12px; height: 12px; left: 6px; bottom: 10px; }
+  .fx-bubbles::after { width: 9px; height: 9px; right: 6px; bottom: 22px; animation-delay: 0.15s; }
+  @keyframes bubbleUp {
+    0% { transform: translateY(0) scale(0.5); opacity: 1; }
+    100% { transform: translateY(-55px) scale(1.2); opacity: 0; }
+  }
+  .burner-btn.active-fire .burner-body {
+    box-shadow: 0 0 12px rgba(255, 234, 167, 0.8), inset 3px 0 0 rgba(255,255,255,0.45);
+  }
 /* >>>>>> КОНЕЦ ОКНА 4 <<<<<< */
+
 </style>
 </head>
 <body>
@@ -376,7 +884,11 @@
 
 <div id="room-lab" class="room active">
   <div class="lab-bg">
-    <div class="hood-banner" id="hood-banner">💨 Вытяжка захватила газ и отправила на Склад!</div>
+        <div class="hood-banner" id="hood-banner">💨 Вытяжка захватила газ и отправила на Склад!</div>
+    <div class="wall-hood" id="wall-hood">
+      <div class="hood-grille"></div>
+      <div class="hood-led"></div>
+    </div>
     <div class="drawer-rack" id="drawer-rack">
       <div class="drawer-head">
         <span>📦 Стеллаж реактивов</span>
@@ -405,8 +917,11 @@
           <button class="action btn-buy" id="btn-take-solid" style="display:none; font-size:11px; padding:4px 10px; margin-top:4px;" onclick="collectFunnel('solid')">Забрать осадок на склад</button>
         </div>
 
-        <div style="width:100%; display:flex; flex-direction:column; align-items:center; border-top:2px dashed #57606f; padding-top:8px;">
-          <div class="erlenmeyer-flask" id="filtrate-flask" onclick="collectFunnel('liquid')" style="cursor:pointer;" title="Нажми, чтобы забрать раствор на склад"></div>
+               <div style="width:100%; display:flex; flex-direction:column; align-items:center; border-top:2px dashed #57606f; padding-top:8px;">
+          <div class="flask-wrap" onclick="collectFunnel('liquid')" title="Нажми, чтобы забрать раствор на склад">
+            <div class="flask-neck-rim"></div>
+            <div class="erlenmeyer-flask" id="filtrate-flask"></div>
+          </div>
           <div style="font-size:11px; color:#55efc4; font-weight:bold; margin-top:4px;" id="funnel-bot-lbl">Колба: пусто</div>
           <button class="action" id="btn-take-liquid" style="display:none; background:#00b894; color:#fff; font-size:11px; padding:4px 10px; margin-top:4px;" onclick="collectFunnel('liquid')">Забрать раствор на склад</button>
         </div>
@@ -429,33 +944,61 @@
       <div class="shelf-mini" style="border:none;"><div class="flask p"></div><div class="flask o"></div></div>
     </div>
 
-    <div class="lab-table">
+        <div class="lab-table">
       <div class="workspace">
         <div class="station-box">
           <div class="station-title">1. Загрузи и перелей одну пробирку в другую</div>
           <div class="tubes-row">
             <div class="tube-slot">
-              <div class="test-tube" id="tube1" ondragover="allowDrop(event,'tube1')" ondragleave="leaveDrop('tube1')" ondrop="dropOnTube(event,1)"></div>
+              <div class="mini-rig">
+                <div class="mini-rod"></div>
+                <div class="mini-arm"></div>
+                <div class="claw-grip"></div>
+                <div class="test-tube" id="tube1"
+                     ondragover="allowDrop(event,'tube1')"
+                     ondragleave="leaveDrop('tube1')"
+                     ondrop="dropOnTube(event,1)">
+                  <div class="fx-layer" id="fx-tube1"></div>
+                </div>
+                <div class="mini-base"></div>
+              </div>
               <div class="tube-label" id="lbl1">Пробирка 1</div>
             </div>
+
             <div class="tube-slot">
-              <div class="test-tube" id="tube2" ondragover="allowDrop(event,'tube2')" ondragleave="leaveDrop('tube2')" ondrop="dropOnTube(event,2)"></div>
+              <div class="mini-rig">
+                <div class="mini-rod"></div>
+                <div class="mini-arm"></div>
+                <div class="claw-grip"></div>
+                <div class="test-tube" id="tube2"
+                     ondragover="allowDrop(event,'tube2')"
+                     ondragleave="leaveDrop('tube2')"
+                     ondrop="dropOnTube(event,2)">
+                  <div class="fx-layer" id="fx-tube2"></div>
+                </div>
+                <div class="mini-base"></div>
+              </div>
               <div class="tube-label" id="lbl2">Пробирка 2</div>
             </div>
           </div>
           <button class="action btn-clear" onclick="clearTable()">Убрать всё на склад</button>
         </div>
-
         <div class="station-box">
           <div class="station-title">2. Крепеж для нагрева (жми на спиртовку)</div>
           <div class="clamp-rig">
             <div class="stand-rod"></div>
             <div class="stand-arm"></div>
-            <div class="clamp-ring" id="clamp-zone" ondragover="allowDrop(event,'clamp-zone')" ondragleave="leaveDrop('clamp-zone')" ondrop="dropOnClamp(event)">
-              <div class="fx-layer" id="fx-clamp"></div>
-              <div class="test-tube" id="tube3" style="border-style:solid;"></div>
+            <div class="clamp-ring" id="clamp-zone"
+                 ondragover="allowDrop(event,'clamp-zone')"
+                 ondragleave="leaveDrop('clamp-zone')"
+                 ondrop="dropOnClamp(event)">
+              <div class="claw-grip"></div>
+              <div class="test-tube" id="tube3">
+                <div class="fx-layer" id="fx-tube3"></div>
+              </div>
             </div>
-            <div class="burner-btn" onclick="igniteBurner()" title="Нажми, чтобы зажечь или потушить спиртовку">
+            <div class="burner-btn" id="burner-btn" onclick="igniteBurner()"
+                 title="Нажми, чтобы зажечь или потушить спиртовку">
               <div class="flame" id="flame"></div>
               <div class="burner-wick"></div>
               <div class="burner-body"></div>
@@ -465,6 +1008,7 @@
         </div>
       </div>
     </div>
+
 
         <div class="modal-bg" id="table-modal">
       <div class="modal-box fullscreen-pt" id="table-modal-box">
@@ -612,7 +1156,7 @@
       <button class="action" style="background:#00b894; color:#fff; font-size:14px;" onclick="saveGame(true)">💾 Сохранить прогресс</button>
       <button class="action" id="btn-hints" style="background:#0984e3; color:#fff; font-size:14px;" onclick="toggleHints()">📖 Подсказки: ВКЛ</button>
       <button class="action" style="background:#fdcb6e; color:#2d3436; font-size:14px;" onclick="openAchievements()">🏆 Достижения (<span id="ach-count">0/4</span>)</button>
-      <button class="action" style="background:#6c5ce7; color:#fff; font-size:14px;" onclick="openUpdates()">📜 Обновления (v2.1)</button>
+      <button class="action" style="background:#6c5ce7; color:#fff; font-size:14px;" onclick="openUpdates()">📜 Обновления (v2.2)</button>
       <button class="action" style="background:#d63031; color:#fff; font-size:14px;" onclick="resetGame()">🔄 Сбросить игру и начать заново</button>
     </div>
     <div id="save-status" style="font-size:12px; color:#636e72; margin-top:10px;">Автосохранение активно</div>
@@ -627,7 +1171,14 @@
     </div>
     <div style="max-height:270px; overflow-y:auto; padding-right:6px; font-size:13px; line-height:1.45;">
       <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
-        <b style="color:#d35400;">Версия 2.1 (Текущая) — Обновление «Драгоценное» 👑</b><br>
+        <b style="color:#00b894;">Версия 2.2 (Текущая) — Обновление «Графическое» 🎨</b><br>
+        • <b>Новые текстуры элементов и веществ:</b> текстуры элементов получили улучшенную графику, а газы получили анимацию.<br>
+        • <b>Индивидуальные осадки и растворы:</b> все 10 осадков окрашены в свои реальные цвета (голубой Cu(OH)₂, чёрный CuS, бурый Fe(OH)₃ и др.) в пробирке и на фильтре.<br>
+        • <b>Миниатюры на Складе:</b> внутри баночек виден сам реактив, а крышки окрашены по классам соединений.<br>
+        • <b>Обновлённый стол и оборудование:</b> открытые штативы с лапками для всех пробирок, мерные риски, спиртовка под дном, стеклянная воронка со складчатым фильтром и вентиляция на стене.
+      </div>
+      <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
+        <b style="color:#d35400;">Версия 2.1 — Обновление «Драгоценное» 👑</b><br>
         • В магазин добавлены 5 новых элементов: <b>Углерод (C), Железо (Fe), Медь (Cu), Серебро (Ag) и Золото (Au)</b> со сбалансированными ценами.<br>
         • Добавлено более 35 новых соединений (карбонаты, оксиды, гидроксиды, сульфиды и соли металлов) и десятки реакций, включая пирометаллургию (восстановление металлов углём и водородом) и ряд активности.<br>
         • Таблица Менделеева расширена до <b>VI периода</b> (включая d-элементы с проскоком электрона) и адаптирована под масштаб лаборатории с плавной прокруткой колёсиком.<br>
@@ -782,54 +1333,95 @@
         </div>
       </div>
 
-      <!-- РАЗДЕЛ 1: МЕТАЛЛЫ -->
+            <!-- РАЗДЕЛ 1: МЕТАЛЛЫ -->
       <div class="tablet-list" id="shop-sec-metals" style="display:none;">
         <div class="el-row-card" onclick="openOffer('Li', 18)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px;"></div></div>
-            <div><div class="el-row-title">Литий (Li)</div><div class="el-row-desc">Самый легкий щелочной металл</div></div>
+            <div class="el-icon-box">
+              <div class="sub-item sub-metal-alkali" style="margin:0;"></div>
+            </div>
+            <div>
+              <div class="el-row-title">Литий (Li)</div>
+              <div class="el-row-desc">Самый легкий щелочной металл</div>
+            </div>
           </div>
           <span style="font-weight:bold; color:#0984e3;">18 ₽ ➔</span>
         </div>
+
         <div class="el-row-card" onclick="openOffer('Na', 20)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px;"></div></div>
-            <div><div class="el-row-title">Натрий (Na)</div><div class="el-row-desc">Активный щелочной металл</div></div>
+            <div class="el-icon-box">
+              <div class="sub-item sub-metal-alkali" style="margin:0;"></div>
+            </div>
+            <div>
+              <div class="el-row-title">Натрий (Na)</div>
+              <div class="el-row-desc">Активный щелочной металл</div>
+            </div>
           </div>
           <span style="font-weight:bold; color:#0984e3;">20 ₽ ➔</span>
         </div>
+
         <div class="el-row-card" onclick="openOffer('Be', 22)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px;"></div></div>
-            <div><div class="el-row-title">Бериллий (Be)</div><div class="el-row-desc">Амфотерный металл, токсичен</div></div>
+            <div class="el-icon-box">
+              <div class="sub-item sub-metal-be" style="margin:0;"></div>
+            </div>
+            <div>
+              <div class="el-row-title">Бериллий (Be)</div>
+              <div class="el-row-desc">Амфотерный металл, токсичен</div>
+            </div>
           </div>
           <span style="font-weight:bold; color:#0984e3;">22 ₽ ➔</span>
         </div>
+
         <div class="el-row-card" onclick="openOffer('Fe', 25)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px; filter:brightness(0.8);"></div></div>
-            <div><div class="el-row-title">Железо (Fe)</div><div class="el-row-desc">Металл средней активности (степени +2 и +3)</div></div>
+            <div class="el-icon-box">
+              <div class="sub-item sub-metal-fe" style="margin:0;"></div>
+            </div>
+            <div>
+              <div class="el-row-title">Железо (Fe)</div>
+              <div class="el-row-desc">Металл средней активности (+2 и +3)</div>
+            </div>
           </div>
           <span style="font-weight:bold; color:#0984e3;">25 ₽ ➔</span>
         </div>
+
         <div class="el-row-card" onclick="openOffer('Cu', 35)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px; background:linear-gradient(135deg,#fab1a0,#e17055);"></div></div>
-            <div><div class="el-row-title">Медь (Cu)</div><div class="el-row-desc">Полублагородный металл красно-розового цвета</div></div>
+            <div class="el-icon-box">
+              <div class="sub-item sub-metal-cu" style="margin:0;"></div>
+            </div>
+            <div>
+              <div class="el-row-title">Медь (Cu)</div>
+              <div class="el-row-desc">Полублагородный красно-розовый металл</div>
+            </div>
           </div>
           <span style="font-weight:bold; color:#0984e3;">35 ₽ ➔</span>
         </div>
+
         <div class="el-row-card" style="border-color:#74b9ff;" onclick="openOffer('Ag', 90)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px; background:linear-gradient(135deg,#ffffff,#dfe6e9);"></div></div>
-            <div><div class="el-row-title">Серебро (Ag) ⭐</div><div class="el-row-desc">Драгоценный благородный металл</div></div>
+            <div class="el-icon-box">
+              <div class="sub-item sub-metal-ag" style="margin:0;"></div>
+            </div>
+            <div>
+              <div class="el-row-title">Серебро (Ag) ⭐</div>
+              <div class="el-row-desc">Драгоценный благородный металл</div>
+            </div>
           </div>
           <span style="font-weight:bold; color:#0984e3;">90 ₽ ➔</span>
         </div>
+
         <div class="el-row-card" style="border-color:#fdcb6e; background:#fffdf5;" onclick="openOffer('Au', 250)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-metal" style="margin:0; width:36px; height:20px; background:linear-gradient(135deg,#ffeaa7,#f1c40f);"></div></div>
-            <div><div class="el-row-title">Золото (Au) 👑</div><div class="el-row-desc">Редкий драгоценный металл высшей пробы</div></div>
+            <div class="el-icon-box">
+              <div class="sub-item sub-metal-au" style="margin:0;"></div>
+            </div>
+            <div>
+              <div class="el-row-title">Золото (Au) 👑</div>
+              <div class="el-row-desc">Редкий драгоценный металл высшей пробы</div>
+            </div>
           </div>
           <span style="font-weight:bold; color:#d35400;">250 ₽ ➔</span>
         </div>
@@ -839,40 +1431,70 @@
       <div class="tablet-list" id="shop-sec-nonmetals" style="display:none;">
         <div class="el-row-card" onclick="openOffer('H', 10)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-gas-h" style="margin:0; width:28px; height:28px;"></div></div>
-            <div><div class="el-row-title">Водород (H)</div><div class="el-row-desc">Легкий горючий газ, неметалл</div></div>
+            <div class="el-icon-box">
+              <div class="sub-item sub-gas gas-light" style="margin:0; height:34px;"></div>
+            </div>
+            <div>
+              <div class="el-row-title">Водород (H)</div>
+              <div class="el-row-desc">Легкий горючий газ, неметалл</div>
+            </div>
           </div>
           <span style="font-weight:bold; color:#0984e3;">10 ₽ ➔</span>
         </div>
+
         <div class="el-row-card" onclick="openOffer('O', 10)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-gas-o" style="margin:0; width:28px; height:28px;"></div></div>
-            <div><div class="el-row-title">Кислород (O)</div><div class="el-row-desc">Газ-окислитель, поддерживает горение</div></div>
+            <div class="el-icon-box">
+              <div class="sub-item sub-gas gas-oxy" style="margin:0; height:34px;"></div>
+            </div>
+            <div>
+              <div class="el-row-title">Кислород (O)</div>
+              <div class="el-row-desc">Газ-окислитель, поддерживает горение</div>
+            </div>
           </div>
           <span style="font-weight:bold; color:#0984e3;">10 ₽ ➔</span>
         </div>
+
         <div class="el-row-card" onclick="openOffer('N', 12)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-gas-h" style="margin:0; width:28px; height:28px; filter:hue-rotate(60deg);"></div></div>
-            <div><div class="el-row-title">Азот (N)</div><div class="el-row-desc">Инертный при н.у. газ N₂</div></div>
+            <div class="el-icon-box">
+              <div class="sub-item sub-gas gas-light" style="margin:0; height:34px;"></div>
+            </div>
+            <div>
+              <div class="el-row-title">Азот (N)</div>
+              <div class="el-row-desc">Инертный при н.у. газ N₂</div>
+            </div>
           </div>
           <span style="font-weight:bold; color:#0984e3;">12 ₽ ➔</span>
         </div>
+
         <div class="el-row-card" onclick="openOffer('C', 14)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-powder" style="margin:0; width:36px; height:20px; background:#2d3436;"></div></div>
-            <div><div class="el-row-title">Углерод (C)</div><div class="el-row-desc">Неметалл (графит/уголь), отличный восстановитель</div></div>
+            <div class="el-icon-box">
+              <div class="sub-item sub-nonmetal-c" style="margin:0;"></div>
+            </div>
+            <div>
+              <div class="el-row-title">Углерод (C)</div>
+              <div class="el-row-desc">Неметалл (уголь/графит), восстановитель</div>
+            </div>
           </div>
           <span style="font-weight:bold; color:#0984e3;">14 ₽ ➔</span>
         </div>
+
         <div class="el-row-card" onclick="openOffer('S', 15)">
           <div class="el-row-left">
-            <div class="el-icon-box"><div class="sub-powder" style="margin:0; width:36px; height:20px;"></div></div>
-            <div><div class="el-row-title">Сера (S)</div><div class="el-row-desc">Желтый кристаллический неметалл</div></div>
+            <div class="el-icon-box">
+              <div class="sub-item sub-nonmetal-s" style="margin:0;"></div>
+            </div>
+            <div>
+              <div class="el-row-title">Сера (S)</div>
+              <div class="el-row-desc">Желтый кристаллический неметалл</div>
+            </div>
           </div>
           <span style="font-weight:bold; color:#0984e3;">15 ₽ ➔</span>
         </div>
       </div>
+
          
       <!-- РАЗДЕЛ 3: ОБМУНДИРОВАНИЕ -->
       <div class="tablet-list" id="shop-sec-gear" style="display:none;">
@@ -932,7 +1554,7 @@
 </div>
 
 <div id="info">📖 Справочник химика:
-Встречайте, самое дорогое обновление игры! "Драгоценное". В магазин добавлены Fe, Cu, Au, Ag, C; Больше пространства для химии! Подробнее можно ознакомиться в списке обновлений.</div>
+Новое обновление уделённое переработке графических элементов. Подробнее в списке обновлений.</div>
 <script>
 // >>>>>> НАЧАЛО ОКНА 6Б: БАЗА ДАННЫХ (ЧАСТЬ 1) <<<<<<
 var money = 100, hp = 100, inv = {}, busy = false, rackOpen = false, burnerOn = false;
@@ -941,111 +1563,423 @@ var pendingEl = null, pendingCost = 0;
 
 var db = {
   // Простые вещества
-  'H': { name: 'Водород', vis: 'sub-gas-h', price: 10, text: 'Неметалл, газ H₂. Взрывоопасен в смеси с кислородом.' },
-  'Li': { name: 'Литий', vis: 'sub-metal', price: 18, text: 'Щелочной металл. Единственный металл, реагирующий с азотом при комнатной температуре!' },
-  'Be': { name: 'Бериллий', vis: 'sub-metal', price: 22, text: 'Амфотерный металл. Соединения бериллия токсичны, с водой при н.у. не реагирует.' },
-  'N': { name: 'Азот', vis: 'sub-gas-h', price: 12, text: 'Неметалл, газ N₂ с прочной тройной связью. Малоактивен без нагрева.' },
-  'O': { name: 'Кислород', vis: 'sub-gas-o', price: 10, text: 'Неметалл, газ O₂. Сильный окислитель, поддерживает горение.' },
-  'Na': { name: 'Натрий', vis: 'sub-metal', price: 20, text: 'Щелочной металл. Очень активен! Бурно реагирует с водой.' },
-  'S': { name: 'Сера', vis: 'sub-powder', price: 15, text: 'Неметалл, желтый хрупкий порошок. Малоопасна, не растворяется в воде.' },
+  'H': {
+    name: 'Водород', cat: 'simple',
+    vis: 'sub-item sub-gas gas-light', price: 10,
+    text: 'Неметалл, газ H₂. Легче воздуха, взрывоопасен с O₂.'
+  },
+  'Li': {
+    name: 'Литий', cat: 'simple',
+    vis: 'sub-item sub-metal-alkali', price: 18,
+    text: 'Щелочной металл под слоем масла. Реагирует с N₂ при н.у.!'
+  },
+  'Be': {
+    name: 'Бериллий', cat: 'simple',
+    vis: 'sub-item sub-metal-be', price: 22,
+    text: 'Амфотерный металл, токсичен. С водой при н.у. не реагирует.'
+  },
+  'N': {
+    name: 'Азот', cat: 'simple',
+    vis: 'sub-item sub-gas gas-light', price: 12,
+    text: 'Неметалл, газ N₂ с прочной тройной связью.'
+  },
+  'O': {
+    name: 'Кислород', cat: 'simple',
+    vis: 'sub-item sub-gas gas-oxy', price: 10,
+    text: 'Неметалл, газ O₂. Сильный окислитель.'
+  },
+  'Na': {
+    name: 'Натрий', cat: 'simple',
+    vis: 'sub-item sub-metal-alkali', price: 20,
+    text: 'Щелочной металл под слоем масла. Бурно реагирует с водой.'
+  },
+  'S': {
+    name: 'Сера', cat: 'simple',
+    vis: 'sub-item sub-nonmetal-s', price: 15,
+    text: 'Неметалл, жёлтые кристаллы. Не растворяется в воде.'
+  },
+  'C': {
+    name: 'Углерод', cat: 'simple',
+    vis: 'sub-item sub-nonmetal-c', price: 14,
+    text: 'Неметалл (уголь). Восстанавливает металлы из оксидов.'
+  },
+  'Fe': {
+    name: 'Железо', cat: 'simple',
+    vis: 'sub-item sub-metal-fe', price: 25,
+    text: 'Металл средней активности (степени +2 и +3).'
+  },
+  'Cu': {
+    name: 'Медь', cat: 'simple',
+    vis: 'sub-item sub-metal-cu', price: 35,
+    text: 'Малоактивный красно-розовый металл (после H₂).'
+  },
+  'Ag': {
+    name: 'Серебро', cat: 'simple',
+    vis: 'sub-item sub-metal-ag', price: 90,
+    text: 'Благородный металл. Растворяется в азотной кислоте.'
+  },
+  'Au': {
+    name: 'Золото', cat: 'simple',
+    vis: 'sub-item sub-metal-au', price: 250,
+    text: 'Инертный драгоценный металл высшей пробы.'
+  },
 
   // Оксиды и пероксиды
-  'H2O': { name: 'Вода', vis: 'sub-liq-water', price: 25, text: 'Оксид водорода. Безопасна, универсальный растворитель.' },
-  'Li2O': { name: 'Оксид лития', vis: 'sub-salt', price: 45, text: 'Основный оксид. Бурно реагирует с водой с образованием щёлочи LiOH.' },
-  'BeO': { name: 'Оксид бериллия', vis: 'sub-salt', price: 55, text: 'Амфотерный оксид. Не растворяется в воде!' },
-  'Na2O': { name: 'Оксид натрия', vis: 'sub-salt', price: 50, text: 'Основный оксид. Энергично реагирует с водой с образованием едкого натра NaOH.' },
-  'Na2O2': { name: 'Пероксид натрия', vis: 'sub-powder', price: 55, text: 'Пероксид (степень окисления O равна -1). С водой даёт щёлочь и кислород!' },
-  'N2O': { name: 'Оксид азота (I)', vis: 'sub-gas-h', price: 50, text: 'Несолеобразующий оксид («веселящий газ»). С водой и щелочами не реагирует.' },
-  'NO': { name: 'Оксид азота (II)', vis: 'sub-gas-so2', price: 40, text: 'Несолеобразующий оксид. Бесцветный газ, легко окисляется на воздухе.' },
-  'N2O3': { name: 'Оксид азота (III)', vis: 'sub-liq-water', price: 75, text: 'Кислотный оксид (ангидрид азотистой кислоты). Тёмно-синяя неустойчивая жидкость.' },
-  'NO2': { name: 'Оксид азота (IV)', vis: 'sub-gas-o', price: 65, text: 'Кислотный оксид («лисий хвост»). Бурый ядовитый газ!' },
-  'N2O5': { name: 'Оксид азота (V)', vis: 'sub-salt', price: 95, text: 'Высший кислотный оксид азота (ангидрид азотной кислоты). Белые кристаллы.' },
-  'SO2': { name: 'Оксид серы (IV)', vis: 'sub-gas-so2', price: 35, text: 'Кислотный оксид (сернистый газ). Токсичен! Раздражает дыхательные пути.' },
-  'SO3': { name: 'Оксид серы (VI)', vis: 'sub-gas-so2', price: 55, text: 'Высший кислотный оксид. Крайне едкий, бурно реагирует с водой.' },
+  'H2O': {
+    name: 'Вода', cat: 'oxide',
+    vis: 'sub-item sub-liq liq-water', price: 25,
+    text: 'Оксид водорода. Универсальный растворитель.'
+  },
+  'Li2O': {
+    name: 'Оксид лития', cat: 'oxide',
+    vis: 'sub-item sub-solid sol-white', price: 45,
+    text: 'Основный оксид. С водой образует щёлочь LiOH.'
+  },
+  'BeO': {
+    name: 'Оксид бериллия', cat: 'oxide',
+    vis: 'sub-item sub-solid sol-white', price: 55,
+    text: 'Амфотерный оксид. Не растворяется в воде!'
+  },
+  'Na2O': {
+    name: 'Оксид натрия', cat: 'oxide',
+    vis: 'sub-item sub-solid sol-white', price: 50,
+    text: 'Основный оксид. С водой образует едкий натр NaOH.'
+  },
+  'Na2O2': {
+    name: 'Пероксид натрия', cat: 'oxide',
+    vis: 'sub-item sub-solid sol-yellow', price: 55,
+    text: 'Пероксид (O⁻¹). С водой даёт NaOH и кислород!'
+  },
+  'N2O': {
+    name: 'Оксид азота (I)', cat: 'oxide',
+    vis: 'sub-item sub-gas gas-heavy', price: 50,
+    text: 'Несолеобразующий оксид («веселящий газ»).'
+  },
+  'NO': {
+    name: 'Оксид азота (II)', cat: 'oxide',
+    vis: 'sub-item sub-gas gas-oxy', price: 40,
+    text: 'Несолеобразующий бесцветный газ.'
+  },
+  'N2O3': {
+    name: 'Оксид азота (III)', cat: 'oxide',
+    vis: 'sub-item sub-liq liq-darkblue', price: 75,
+    text: 'Кислотный оксид, тёмно-синяя жидкость.'
+  },
+  'NO2': {
+    name: 'Оксид азота (IV)', cat: 'oxide',
+    vis: 'sub-item sub-gas gas-brown', price: 65,
+    text: 'Кислотный оксид («лисий хвост»). Бурый ядовитый газ!'
+  },
+  'N2O5': {
+    name: 'Оксид азота (V)', cat: 'oxide',
+    vis: 'sub-item sub-solid sol-white', price: 95,
+    text: 'Высший кислотный оксид азота, белые кристаллы.'
+  },
+  'SO2': {
+    name: 'Оксид серы (IV)', cat: 'oxide',
+    vis: 'sub-item sub-gas gas-heavy', price: 35,
+    text: 'Сернистый газ. Кислотный оксид, токсичен!'
+  },
+  'SO3': {
+    name: 'Оксид серы (VI)', cat: 'oxide',
+    vis: 'sub-item sub-gas gas-heavy', price: 55,
+    text: 'Высший кислотный оксид серы. Бурно реагирует с водой.'
+  },
+  'CO': {
+    name: 'Оксид углерода (II)', cat: 'oxide',
+    vis: 'sub-item sub-gas gas-light', price: 45,
+    text: 'Угарный газ. Ядовит, сильный восстановитель.'
+  },
+  'CO2': {
+    name: 'Оксид углерода (IV)', cat: 'oxide',
+    vis: 'sub-item sub-gas gas-heavy', price: 35,
+    text: 'Углекислый газ. Тяжёлый кислотный оксид.'
+  },
+  'FeO': {
+    name: 'Оксид железа (II)', cat: 'oxide',
+    vis: 'sub-item sub-solid sol-black', price: 60,
+    text: 'Основный оксид чёрного цвета, нерастворим в воде.'
+  },
+  'Fe2O3': {
+    name: 'Оксид железа (III)', cat: 'oxide',
+    vis: 'sub-item sub-solid sol-brown', price: 70,
+    text: 'Амфотерный буро-красный оксид (основа ржавчины).'
+  },
+  'Fe3O4': {
+    name: 'Железная окалина', cat: 'oxide',
+    vis: 'sub-item sub-solid sol-black', price: 80,
+    text: 'Смешанный оксид FeO·Fe₂O₃, чёрные кристаллы.'
+  },
+  'Cu2O': {
+    name: 'Оксид меди (I)', cat: 'oxide',
+    vis: 'sub-item sub-solid sol-red', price: 75,
+    text: 'Красный оксид одновалентной меди.'
+  },
+  'CuO': {
+    name: 'Оксид меди (II)', cat: 'oxide',
+    vis: 'sub-item sub-solid sol-black', price: 80,
+    text: 'Основный оксид чёрного цвета, нерастворим в воде.'
+  },
+  'Ag2O': {
+    name: 'Оксид серебра (I)', cat: 'oxide',
+    vis: 'sub-item sub-solid sol-brown', price: 185,
+    text: 'Тёмно-бурый осадок (выпадает вместо AgOH).'
+  },
+  'Au2O3': {
+    name: 'Оксид золота (III)', cat: 'oxide',
+    vis: 'sub-item sub-solid sol-brown', price: 480,
+    text: 'Бурый порошок, при нагревании распадается на Au и O₂.'
+  },
 
-  // Гидроксиды и летучие водородные соединения
-  'LiOH': { name: 'Гидроксид лития', vis: 'sub-liq-alkali', price: 65, text: 'Щёлочь (растворимое основание). Разъедает кожу.' },
-  'NaOH': { name: 'Гидроксид натрия', vis: 'sub-liq-alkali', price: 60, text: 'Щёлочь (едкий натр). Работать в перчатках и очках!' },
-  'Be(OH)2': { name: 'Гидроксид бериллия', vis: 'sub-salt', price: 85, text: 'Нерастворимый амфотерный гидроксид. Белый студенистый осадок.' },
-  'NH3': { name: 'Аммиак', vis: 'sub-gas-h', price: 45, text: 'Летучее водородное соединение (газ с резким запахом). Проявляет основные свойства.' },
-  'Li3N': { name: 'Нитрид лития', vis: 'sub-salt', price: 55, text: 'Бинарное соединение. Гидролизуется водой с выделением аммиака!' },
+  // Гидроксиды и летучие соединения
+  'LiOH': {
+    name: 'Гидроксид лития', cat: 'base',
+    vis: 'sub-item sub-liq liq-alkali', price: 65,
+    text: 'Щёлочь (растворимое основание).'
+  },
+  'NaOH': {
+    name: 'Гидроксид натрия', cat: 'base',
+    vis: 'sub-item sub-liq liq-alkali', price: 60,
+    text: 'Щёлочь (едкий натр). Работать в СИЗ!'
+  },
+  'Be(OH)2': {
+    name: 'Гидроксид бериллия', cat: 'base',
+    vis: 'sub-item sub-solid sol-white', price: 85,
+    text: 'Белый студенистый амфотерный осадок.'
+  },
+  'Fe(OH)2': {
+    name: 'Гидроксид железа (II)', cat: 'base',
+    vis: 'sub-item sub-solid sol-gel-green', price: 95,
+    text: 'Серо-зелёный студенистый осадок.'
+  },
+  'Fe(OH)3': {
+    name: 'Гидроксид железа (III)', cat: 'base',
+    vis: 'sub-item sub-solid sol-gel-brown', price: 110,
+    text: 'Бурый нерастворимый студенистый осадок.'
+  },
+  'Cu(OH)2': {
+    name: 'Гидроксид меди (II)', cat: 'base',
+    vis: 'sub-item sub-solid sol-gel-blue', price: 115,
+    text: 'Ярко-голубой студенистый осадок!'
+  },
+  'NH3': {
+    name: 'Аммиак', cat: 'base',
+    vis: 'sub-item sub-gas gas-nh3', price: 45,
+    text: 'Лёгкий газ с резким запахом, проявляет основные свойства.'
+  },
+  'Li3N': {
+    name: 'Нитрид лития', cat: 'salt',
+    vis: 'sub-item sub-solid sol-black', price: 55,
+    text: 'Гидролизуется водой с выделением аммиака!'
+  },
 
   // Кислоты
-  'H2S': { name: 'Сероводород', vis: 'sub-gas-so2', price: 40, text: 'Бесцветный ядовитый газ с запахом тухлых яиц; его раствор — слабая сероводородная кислота.' },
-  'H2SO3': { name: 'Сернистая кислота', vis: 'sub-liq-acid', price: 70, text: 'Слабая двухосновная неустойчивая кислота, существует только в водном растворе.' },
-  'H2SO4': { name: 'Серная кислота', vis: 'sub-liq-acid', price: 110, text: 'Сильная двухосновная кислота. Крайне едкая! Лить КИСЛОТУ В ВОДУ.' },
-  'HNO2': { name: 'Азотистая кислота', vis: 'sub-liq-acid', price: 90, text: 'Слабая неустойчивая кислота, существует только в разбавленном растворе.' },
-  'HNO3': { name: 'Азотная кислота', vis: 'sub-liq-acid', price: 120, text: 'Сильная кислота-окислитель. При попадании на кожу оставляет желтые пятна.' },
-
-  // Соли (сульфаты, нитраты, нитриты, сульфиты, сульфиды)
-  'Li2SO4': { name: 'Сульфат лития', vis: 'sub-salt', price: 145, text: 'Бесцветные кристаллы, растворимая средняя соль серной кислоты.' },
-  'Na2SO4': { name: 'Сульфат натрия', vis: 'sub-salt', price: 150, text: 'Средняя соль (глауберова соль). Белые кристаллы.' },
-  'BeSO4': { name: 'Сульфат бериллия', vis: 'sub-salt', price: 155, text: 'Растворимая соль бериллия и серной кислоты. Белые кристаллы.' },
-  '(NH4)2SO4': { name: 'Сульфат аммония', vis: 'sub-salt', price: 135, text: 'Средняя соль аммония и серной кислоты, применяется как азотное удобрение.' },
-
-  'LiNO3': { name: 'Нитрат лития', vis: 'sub-salt', price: 140, text: 'Литиевая селитра. Бесцветные гигроскопичные кристаллы.' },
-  'NaNO3': { name: 'Нитрат натрия', vis: 'sub-salt', price: 145, text: 'Натриевая (чилийская) селитра. Белые кристаллы.' },
-  'Be(NO3)2': { name: 'Нитрат бериллия', vis: 'sub-salt', price: 150, text: 'Растворимая соль бериллия и азотной кислоты. Токсична.' },
-  'NH4NO3': { name: 'Нитрат аммония', vis: 'sub-salt', price: 130, text: 'Аммиачная селитра. Белое кристаллическое вещество.' },
-
-  'LiNO2': { name: 'Нитрит лития', vis: 'sub-salt', price: 125, text: 'Соль азотистой кислоты и лития. Белые кристаллы.' },
-  'NaNO2': { name: 'Нитрит натрия', vis: 'sub-salt', price: 130, text: 'Соль азотистой кислоты и натрия. Белый или слегка желтоватый порошок.' },
-  'NH4NO2': { name: 'Нитрит аммония', vis: 'sub-salt', price: 120, text: 'Неустойчивая соль; при нагревании разлагается на азот N₂ и воду!' },
-
-  'Li2SO3': { name: 'Сульфит лития', vis: 'sub-salt', price: 125, text: 'Средняя соль сернистой кислоты и лития.' },
-  'Na2SO3': { name: 'Сульфит натрия', vis: 'sub-salt', price: 130, text: 'Средняя соль сернистой кислоты. Белый кристаллический порошок.' },
-  '(NH4)2SO3': { name: 'Сульфит аммония', vis: 'sub-salt', price: 115, text: 'Растворимая соль аммония и сернистой кислоты.' },
-
-  'Li2S': { name: 'Сульфид лития', vis: 'sub-salt', price: 95, text: 'Бескислородная соль (сульфид). Белые или желтоватые кристаллы.' },
-  'Na2S': { name: 'Сульфид натрия', vis: 'sub-salt', price: 100, text: 'Бескислородная соль (сульфид). Гидролизуется по аниону.' },
-  'BeS': { name: 'Сульфид бериллия', vis: 'sub-salt', price: 105, text: 'Бинарное соединение бериллия и серы. Необратимо разлагается водой.' },
-  '(NH4)2S': { name: 'Сульфид аммония', vis: 'sub-liq-alkali', price: 95, text: 'Раствор сульфида аммония с резким запахом.' },
-
-  // === ОБНОВЛЕНИЕ v2.1 «ДРАГОЦЕННОЕ» ===
-  // Новые простые вещества
-  'C': { name: 'Углерод', vis: 'sub-powder', price: 14, text: 'Неметалл (уголь/графит). При нагревании восстанавливает многие металлы из оксидов.' },
-  'Fe': { name: 'Железо', vis: 'sub-metal', price: 25, text: 'Металл средней активности. Образует два ряда соединений: Fe(II) и Fe(III).' },
-  'Cu': { name: 'Медь', vis: 'sub-metal', price: 35, text: 'Малоактивный металл (стоит после H₂ в ряду активности). Не вытесняет водород из кислот!' },
-  'Ag': { name: 'Серебро', vis: 'sub-metal', price: 90, text: 'Благородный драгоценный металл. Не окисляется кислородом напрямую, растворяется в HNO₃.' },
-  'Au': { name: 'Золото', vis: 'sub-metal', price: 250, text: 'Самый инертный драгоценный металл. Не растворяется даже в чистой азотной или серной кислоте!' },
-
-  // Оксиды и кислоты углерода, карбонаты
-  'CO': { name: 'Оксид углерода (II)', vis: 'sub-gas-so2', price: 45, text: 'Угарный газ. Несолеобразующий оксид, очень ядовит! Сильный восстановитель.' },
-  'CO2': { name: 'Оксид углерода (IV)', vis: 'sub-gas-so2', price: 35, text: 'Углекислый газ. Кислотный оксид, не поддерживает горение.' },
-  'H2CO3': { name: 'Угольная кислота', vis: 'sub-liq-acid', price: 65, text: 'Очень слабая и неустойчивая кислота, легко распадается на CO₂ и воду.' },
-  'Na2CO3': { name: 'Карбонат натрия', vis: 'sub-salt', price: 135, text: 'Кальцинированная сода. Растворимая средняя соль угольной кислоты.' },
-  'Li2CO3': { name: 'Карбонат лития', vis: 'sub-salt', price: 135, text: 'Малорастворимая соль лития и угольной кислоты (исключение среди щелочных металлов!).' },
-  'FeCO3': { name: 'Карбонат железа (II)', vis: 'sub-salt', price: 140, text: 'Нерастворимый в воде осадок (сидерит).' },
-  'Ag2CO3': { name: 'Карбонат серебра', vis: 'sub-salt', price: 210, text: 'Желтоватый нерастворимый осадок соли серебра.' },
-
-  // Соединения железа, меди, серебра и золота
-  'FeO': { name: 'Оксид железа (II)', vis: 'sub-salt', price: 60, text: 'Основный оксид чёрного цвета, не растворяется в воде.' },
-  'Fe2O3': { name: 'Оксид железа (III)', vis: 'sub-powder', price: 70, text: 'Амфотерный оксид буро-красного цвета (основа ржавчины).' },
-  'Fe3O4': { name: 'Железная окалина', vis: 'sub-salt', price: 80, text: 'Смешанный оксид FeO·Fe₂O₃. Образуется при горении железа в кислороде!' },
-  'Fe(OH)2': { name: 'Гидроксид железа (II)', vis: 'sub-salt', price: 95, text: 'Серо-зелёный студенистый осадок. На воздухе быстро буреет!' },
-  'Fe(OH)3': { name: 'Гидроксид железа (III)', vis: 'sub-powder', price: 110, text: 'Нерастворимый осадок бурого цвета.' },
-  'FeSO4': { name: 'Сульфат железа (II)', vis: 'sub-salt', price: 145, text: 'Железный купорос (раствор светло-зелёного оттенка).' },
-  'Fe2(SO4)3': { name: 'Сульфат железа (III)', vis: 'sub-salt', price: 165, text: 'Соль трёхвалентного железа и серной кислоты.' },
-  'Fe(NO3)2': { name: 'Нитрат железа (II)', vis: 'sub-salt', price: 150, text: 'Растворимая соль двухвалентного железа и азотной кислоты.' },
-  'Fe(NO3)3': { name: 'Нитрат железа (III)', vis: 'sub-salt', price: 170, text: 'Растворимая соль трёхвалентного железа и азотной кислоты.' },
-  'FeS': { name: 'Сульфид железа (II)', vis: 'sub-salt', price: 110, text: 'Чёрные кристаллы, нерастворимые в воде (пирит/пирротин).' },
-
-  'Cu2O': { name: 'Оксид меди (I)', vis: 'sub-powder', price: 75, text: 'Красный оксид одновалентной меди.' },
-  'CuO': { name: 'Оксид меди (II)', vis: 'sub-salt', price: 80, text: 'Основный оксид чёрного цвета, не растворяется в воде.' },
-  'Cu(OH)2': { name: 'Гидроксид меди (II)', vis: 'sub-liq-water', price: 115, text: 'Ярко-голубой студенистый осадок! При нагревании чернеет.' },
-  'CuSO4': { name: 'Сульфат меди (II)', vis: 'sub-liq-water', price: 160, text: 'Медный купорос (раствор голубого цвета).' },
-  'Cu(NO3)2': { name: 'Нитрат меди (II)', vis: 'sub-liq-water', price: 165, text: 'Растворимая соль меди голубого цвета.' },
-  'CuS': { name: 'Сульфид меди (II)', vis: 'sub-salt', price: 120, text: 'Чёрный нерастворимый осадок, не растворяется даже в разбавленных кислотах!' },
-
-  'Ag2O': { name: 'Оксид серебра (I)', vis: 'sub-salt', price: 185, text: 'Тёмно-бурый осадок. Выпадает вместо неустойчивого AgOH!' },
-  'AgNO3': { name: 'Нитрат серебра (I)', vis: 'sub-salt', price: 220, text: 'Ляпис. Важнейшая растворимая соль серебра для качественных реакций!' },
-  'Ag2SO4': { name: 'Сульфат серебра (I)', vis: 'sub-salt', price: 215, text: 'Малорастворимый белый кристаллический осадок.' },
-  'Ag2S': { name: 'Сульфид серебра (I)', vis: 'sub-salt', price: 195, text: 'Чёрный налёт (именно из-за него темнеет столовое серебро!).' },
-
-  'Au2O3': { name: 'Оксид золота (III)', vis: 'sub-powder', price: 480, text: 'Бурый порошок, крайне неустойчив и при нагревании распадается на чистое золото и кислород!' },
-  'Au(NO3)3': { name: 'Нитрат золота (III)', vis: 'sub-salt', price: 550, text: 'Редчайшее соединение золота с азотной кислотой (получается в жёстких условиях).' },
-  'Au2S3': { name: 'Сульфид золота (III)', vis: 'sub-salt', price: 520, text: 'Тёмно-бурый порошок, соединение золота с серой.' }
-
+  'H2S': {
+    name: 'Сероводород', cat: 'acid',
+    vis: 'sub-item sub-gas gas-heavy', price: 40,
+    text: 'Ядовитый газ с запахом тухлых яиц.'
+  },
+  'H2SO3': {
+    name: 'Сернистая кислота', cat: 'acid',
+    vis: 'sub-item sub-liq liq-acid', price: 70,
+    text: 'Слабая неустойчивая кислота в растворе.'
+  },
+  'H2SO4': {
+    name: 'Серная кислота', cat: 'acid',
+    vis: 'sub-item sub-liq liq-h2so4', price: 110,
+    text: 'Сильная маслянистая кислота. Лить КИСЛОТУ В ВОДУ!'
+  },
+  'HNO2': {
+    name: 'Азотистая кислота', cat: 'acid',
+    vis: 'sub-item sub-liq liq-blue', price: 90,
+    text: 'Слабая кислота голубоватого оттенка.'
+  },
+  'HNO3': {
+    name: 'Азотная кислота', cat: 'acid',
+    vis: 'sub-item sub-liq liq-acid', price: 120,
+    text: 'Сильная кислота-окислитель.'
+  },
+  'H2CO3': {
+    name: 'Угольная кислота', cat: 'acid',
+    vis: 'sub-item sub-liq liq-water', price: 65,
+    text: 'Очень слабая кислота, распадается на CO₂ и H₂O.'
+  },
+  // Соли
+  'Li2SO4': {
+    name: 'Сульфат лития', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 145,
+    text: 'Растворимая средняя соль серной кислоты.'
+  },
+  'Na2SO4': {
+    name: 'Сульфат натрия', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 150,
+    text: 'Глауберова соль, белые кристаллы.'
+  },
+  'BeSO4': {
+    name: 'Сульфат бериллия', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 155,
+    text: 'Растворимая соль бериллия и серной кислоты.'
+  },
+  '(NH4)2SO4': {
+    name: 'Сульфат аммония', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 135,
+    text: 'Азотное удобрение, белые кристаллы.'
+  },
+  'FeSO4': {
+    name: 'Сульфат железа (II)', cat: 'salt',
+    vis: 'sub-item sub-liq liq-green', price: 145,
+    text: 'Железный купорос (светло-зелёный раствор).'
+  },
+  'Fe2(SO4)3': {
+    name: 'Сульфат железа (III)', cat: 'salt',
+    vis: 'sub-item sub-liq liq-rust', price: 165,
+    text: 'Жёлто-бурый раствор соли железа (III).'
+  },
+  'CuSO4': {
+    name: 'Сульфат меди (II)', cat: 'salt',
+    vis: 'sub-item sub-liq liq-blue', price: 160,
+    text: 'Медный купорос (ярко-голубой раствор).'
+  },
+  'Ag2SO4': {
+    name: 'Сульфат серебра (I)', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 215,
+    text: 'Малорастворимый белый кристаллический осадок.'
+  },
+  'LiNO3': {
+    name: 'Нитрат лития', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 140,
+    text: 'Литиевая селитра, белые кристаллы.'
+  },
+  'NaNO3': {
+    name: 'Нитрат натрия', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 145,
+    text: 'Чилийская селитра, белые кристаллы.'
+  },
+  'Be(NO3)2': {
+    name: 'Нитрат бериллия', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 150,
+    text: 'Растворимая токсичная соль бериллия.'
+  },
+  'NH4NO3': {
+    name: 'Нитрат аммония', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 130,
+    text: 'Аммиачная селитра, белые кристаллы.'
+  },
+  'Fe(NO3)2': {
+    name: 'Нитрат железа (II)', cat: 'salt',
+    vis: 'sub-item sub-liq liq-green', price: 150,
+    text: 'Растворимая соль двухвалентного железа.'
+  },
+  'Fe(NO3)3': {
+    name: 'Нитрат железа (III)', cat: 'salt',
+    vis: 'sub-item sub-liq liq-rust', price: 170,
+    text: 'Растворимая соль трёхвалентного железа.'
+  },
+  'Cu(NO3)2': {
+    name: 'Нитрат меди (II)', cat: 'salt',
+    vis: 'sub-item sub-liq liq-blue', price: 165,
+    text: 'Растворимая соль меди голубого цвета.'
+  },
+  'AgNO3': {
+    name: 'Нитрат серебра (I)', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 220,
+    text: 'Ляпис. Важнейший реактив на галогениды.'
+  },
+  'Au(NO3)3': {
+    name: 'Нитрат золота (III)', cat: 'salt',
+    vis: 'sub-item sub-solid sol-yellow', price: 550,
+    text: 'Редчайшее соединение золота с азотной кислотой.'
+  },
+  'LiNO2': {
+    name: 'Нитрит лития', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 125,
+    text: 'Соль азотистой кислоты и лития.'
+  },
+  'NaNO2': {
+    name: 'Нитрит натрия', cat: 'salt',
+    vis: 'sub-item sub-solid sol-yellow', price: 130,
+    text: 'Слегка желтоватый кристаллический порошок.'
+  },
+  'NH4NO2': {
+    name: 'Нитрит аммония', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 120,
+    text: 'Неустойчивая соль, при нагревании даёт N₂ и H₂O.'
+  },
+  'Li2SO3': {
+    name: 'Сульфит лития', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 125,
+    text: 'Средняя соль сернистой кислоты и лития.'
+  },
+  'Na2SO3': {
+    name: 'Сульфит натрия', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 130,
+    text: 'Белый кристаллический порошок.'
+  },
+  '(NH4)2SO3': {
+    name: 'Сульфит аммония', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 115,
+    text: 'Растворимая соль аммония и сернистой кислоты.'
+  },
+  'Li2S': {
+    name: 'Сульфид лития', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 95,
+    text: 'Бескислородная соль (сульфид).'
+  },
+  'Na2S': {
+    name: 'Сульфид натрия', cat: 'salt',
+    vis: 'sub-item sub-solid sol-yellow', price: 100,
+    text: 'Гидролизуется в воде по аниону.'
+  },
+  'BeS': {
+    name: 'Сульфид бериллия', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 105,
+    text: 'Необратимо разлагается водой.'
+  },
+  '(NH4)2S': {
+    name: 'Сульфид аммония', cat: 'salt',
+    vis: 'sub-item sub-liq liq-acid', price: 95,
+    text: 'Желтоватый раствор с резким запахом.'
+  },
+  'FeS': {
+    name: 'Сульфид железа (II)', cat: 'salt',
+    vis: 'sub-item sub-solid sol-black', price: 110,
+    text: 'Чёрные кристаллы, нерастворимые в воде.'
+  },
+  'CuS': {
+    name: 'Сульфид меди (II)', cat: 'salt',
+    vis: 'sub-item sub-solid sol-black', price: 120,
+    text: 'Чёрный осадок, нерастворимый в разбавленных кислотах.'
+  },
+  'Ag2S': {
+    name: 'Сульфид серебра (I)', cat: 'salt',
+    vis: 'sub-item sub-solid sol-black', price: 195,
+    text: 'Чёрный налёт (потемнение серебра).'
+  },
+  'Au2S3': {
+    name: 'Сульфид золота (III)', cat: 'salt',
+    vis: 'sub-item sub-solid sol-brown', price: 520,
+    text: 'Тёмно-бурый порошок, соединение золота с серой.'
+  },
+  'Na2CO3': {
+    name: 'Карбонат натрия', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 135,
+    text: 'Кальцинированная сода, растворимая соль.'
+  },
+  'Li2CO3': {
+    name: 'Карбонат лития', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 135,
+    text: 'Малорастворимая соль лития и угольной кислоты.'
+  },
+  'FeCO3': {
+    name: 'Карбонат железа (II)', cat: 'salt',
+    vis: 'sub-item sub-solid sol-white', price: 140,
+    text: 'Нерастворимый осадок (сидерит).'
+  },
+  'Ag2CO3': {
+    name: 'Карбонат серебра', cat: 'salt',
+    vis: 'sub-item sub-solid sol-yellow', price: 210,
+    text: 'Желтоватый нерастворимый осадок.'
+  }
 };
 // >>>>>> БАЗА ДАННЫХ (ЧАСТЬ 2: РЕЦЕПТЫ) <<<<<<
   var recipes = {
@@ -1657,7 +2591,14 @@ function renderFunnelUI() {
   if (!paper) return;
 
   if (funnelState.solid) {
-    paper.innerHTML = '<div class="precipitate-cake"></div>';
+        var cakeBg = {
+      'Cu(OH)2': '#0984e3', 'Fe(OH)2': '#218c74',
+      'Fe(OH)3': '#a04000', 'Ag2O': '#6d4c41',
+      'CuS': '#2d3436', 'Ag2S': '#2d3436',
+      'Ag2CO3': '#f1c40f', 'Cu': '#e17055', 'Ag': '#dfe6e9'
+    };
+    var cCol = cakeBg[funnelState.solid] || '#ffffff';
+    paper.innerHTML = '<div class="precipitate-cake" style="background:' + cCol + ';"></div>';
     topLbl.innerText = 'Фильтр: ' + db[funnelState.solid].name + ' (' + funnelState.solid + ')';
     btnS.style.display = 'inline-block';
   } else {
@@ -1882,15 +2823,23 @@ function captureGas(gasData) {
   }
   if (labels.length === 0) return;
 
+  var hood = document.getElementById('wall-hood');
+  if (hood) hood.classList.add('sucking');
+
   var banner = document.getElementById('hood-banner');
   if (!banner) return;
   banner.innerText = (labels.length > 1)
-    ? '💨 Вытяжка захватила газы: ' + labels.join(' и ') + ' — отправлены на Склад!'
+    ? '💨 Вытяжка захватила газы: ' + labels.join(' и ') + ' — на Склад!'
     : '💨 Вытяжка захватила газ ' + labels[0] + ' и отправила на Склад!';
   banner.classList.add('show');
+
   if (hoodTimer) clearTimeout(hoodTimer);
-  hoodTimer = setTimeout(function() { banner.classList.remove('show'); }, 4500);
+  hoodTimer = setTimeout(function() {
+    banner.classList.remove('show');
+    if (hood) hood.classList.remove('sucking');
+  }, 4500);
 }
+
 
 function checkDecomposition() {
   var t = tubes[3];
@@ -1910,10 +2859,16 @@ function checkDecomposition() {
 }
 
 function triggerFX(tubeId, fxClass) {
-  if (tubeId !== 3) return;
-  var fx = document.getElementById('fx-clamp');
+  var tubeEl = document.getElementById('tube' + tubeId);
+  if (tubeEl) {
+    tubeEl.classList.remove('shake-anim');
+    void tubeEl.offsetWidth;
+    tubeEl.classList.add('shake-anim');
+  }
+  var fx = document.getElementById('fx-tube' + tubeId);
+  if (!fx) return;
   fx.innerHTML = '<div class="' + fxClass + '"></div>';
-  setTimeout(function() { fx.innerHTML = ''; }, 700);
+  setTimeout(function() { fx.innerHTML = ''; }, 750);
 }
 
 function igniteBurner() {
@@ -1921,16 +2876,21 @@ function igniteBurner() {
   burnerOn = !burnerOn;
   document.getElementById('flame').className = burnerOn ? 'flame burning' : 'flame';
 
+  var btn = document.getElementById('burner-btn');
+  if (btn) btn.className = burnerOn ? 'burner-btn active-fire' : 'burner-btn';
+
+  var t3 = document.getElementById('tube3');
+  if (t3) {
+    if (burnerOn) t3.classList.add('heating-glow');
+    else t3.classList.remove('heating-glow');
+  }
+
   if (burnerOn && tubes[3].items.length === 2) {
     busy = true;
     setTimeout(function() { busy = false; checkReaction(3); }, 600);
   } else if (burnerOn && tubes[3].items.length === 1 && decomp[tubes[3].items[0]]) {
     busy = true;
     setTimeout(function() { busy = false; checkDecomposition(); }, 600);
-  } else if (burnerOn) {
-    document.getElementById('info').innerText = '📖 Справочник:\n🔥 Спиртовка зажжена! Она будет гореть, пока ты не нажмешь на неё снова.';
-  } else {
-    document.getElementById('info').innerText = '📖 Справочник:\n💨 Спиртовка потушена.';
   }
 }
 
@@ -1944,16 +2904,35 @@ function dropOnRack(ev) {
 }
 
 function renderTube(id) {
-  var box = document.getElementById('tube' + id), lbl = document.getElementById('lbl' + id), t = tubes[id];
+  var box = document.getElementById('tube' + id);
+  var lbl = document.getElementById('lbl' + id);
+  var t = tubes[id];
+
+  var fxLayer = document.getElementById('fx-tube' + id);
   box.innerHTML = '';
+  if (fxLayer) box.appendChild(fxLayer);
+
+  var glow = (id === 3 && burnerOn) ? ' heating-glow' : '';
+
   if (t.items.length > 0) {
-    box.className = 'test-tube has-item'; box.draggable = true;
-    box.ondragstart = function(ev) { ev.dataTransfer.setData('text', 'TUBE:' + id); };
+    box.className = 'test-tube has-item' + glow;
+    box.draggable = true;
+    box.ondragstart = function(ev) {
+      ev.dataTransfer.setData('text', 'TUBE:' + id);
+    };
     var matter = document.createElement('div');
-    if (t.split) {
-      matter.className = 'sub-precipitate';
+       if (t.split) {
+      var pColors = {
+        'Cu(OH)2': 'precip-blue', 'Fe(OH)2': 'precip-green',
+        'Fe(OH)3': 'precip-brown', 'Ag2O': 'precip-brown',
+        'CuS': 'precip-black', 'Ag2S': 'precip-black',
+        'Ag2CO3': 'precip-yellow', 'Cu': 'precip-cu', 'Ag': 'precip-ag'
+      };
+      var extraP = pColors[t.split[0]] ? ' ' + pColors[t.split[0]] : '';
+      matter.className = 'sub-precipitate' + extraP;
       if (lbl) lbl.innerText = 'Взвесь: ' + t.split[0] + '↓ + ' + t.split[1];
-    } else if (t.items.length === 1) {
+    }
+    else if (t.items.length === 1) {
       matter.className = db[t.items[0]].vis;
       if (lbl) lbl.innerText = db[t.items[0]].name + ' (' + t.items[0] + ')';
     } else {
@@ -1962,10 +2941,12 @@ function renderTube(id) {
     }
     box.appendChild(matter);
   } else {
-    box.className = 'test-tube'; box.draggable = false;
+    box.className = 'test-tube' + glow;
+    box.draggable = false;
     if (lbl) lbl.innerText = 'Пробирка ' + id;
   }
 }
+
 // >>>>>> ОКНО 8: ИНТЕРФЕЙС, ЗАДАНИЯ И СОХРАНЕНИЯ (ЧАСТЬ 2) <<<<<<
 
 function updateUI() {
@@ -1979,17 +2960,44 @@ function updateUI() {
   shelf.innerHTML = '';
   var total = 0;
 
+    var capColors = {
+    simple: '#e17055', oxide: '#0984e3',
+    base: '#6c5ce7', acid: '#d63031', salt: '#00b894'
+  };
+
   for (var el in inv) {
     if (inv[el] > 0) {
       total += inv[el];
       var jar = document.createElement('div');
-      jar.className = 'jar'; jar.draggable = true;
-      jar.ondragstart = (function(x) { return function(ev) { ev.dataTransfer.setData('text', x); }; })(el);
-      var t = document.createElement('div'); t.className = 'jar-title'; t.innerText = el + ' (' + inv[el] + ')';
-      var sub = document.createElement('div'); sub.className = 'jar-sub'; sub.innerText = db[el].name;
-      var bSell = document.createElement('button'); bSell.className = 'action btn-sell'; bSell.innerText = 'Продать +' + db[el].price + '₽';
-      bSell.onclick = (function(x) { return function() { sell(x); }; })(el);
-      jar.appendChild(t); jar.appendChild(sub); jar.appendChild(bSell);
+      jar.className = 'jar';
+      jar.draggable = true;
+      jar.style.borderTopColor = capColors[db[el].cat] || '#0984e3';
+      jar.ondragstart = (function(x) {
+        return function(ev) { ev.dataTransfer.setData('text', x); };
+      })(el);
+      var t = document.createElement('div');
+      t.className = 'jar-title';
+      t.innerText = el + ' (' + inv[el] + ')';
+
+      var prev = document.createElement('div');
+      prev.className = 'jar-preview';
+      prev.innerHTML = '<div class="' + db[el].vis + '"></div>';
+
+      var sub = document.createElement('div');
+      sub.className = 'jar-sub';
+      sub.innerText = db[el].name;
+
+      var bSell = document.createElement('button');
+      bSell.className = 'action btn-sell';
+      bSell.innerText = 'Продать +' + db[el].price + '₽';
+      bSell.onclick = (function(x) {
+        return function() { sell(x); };
+      })(el);
+
+      jar.appendChild(t);
+      jar.appendChild(prev);
+      jar.appendChild(sub);
+      jar.appendChild(bSell);
       shelf.appendChild(jar);
     }
   }
