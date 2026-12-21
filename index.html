@@ -3892,7 +3892,6 @@ if (playerProfile.id) syncProfileToCloud();
   document.head.appendChild(meta);
 
   var picked = null;
-  var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 
   function clearPick() {
     picked = null;
@@ -3973,7 +3972,6 @@ if (playerProfile.id) syncProfileToCloud();
     var jars = document.querySelectorAll('#inv .jar');
     for (var i = 0; i < jars.length; i++) {
       (function(card) {
-        if (isTouch) card.draggable = false;
         var titleText = card.querySelector('.jar-title').innerText;
         var sym = titleText.split(' ').shift();
         card.setAttribute('data-el', sym);
@@ -3986,17 +3984,8 @@ if (playerProfile.id) syncProfileToCloud();
           }
           picked = { type: 'JAR', val: sym };
           highlightPick();
-          if (window.innerWidth <= 760 && rackOpen) {
-            toggleRack();
-          }
         };
       })(jars[i]);
-    }
-    if (isTouch) {
-      for (var tId = 1; tId <= 3; tId++) {
-        var tEl = document.getElementById('tube' + tId);
-        if (tEl) tEl.draggable = false;
-      }
     }
     highlightPick();
   }
@@ -4041,4 +4030,3 @@ if (playerProfile.id) syncProfileToCloud();
 </footer>
 </body>
 </html>
-
