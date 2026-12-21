@@ -857,6 +857,58 @@
   .burner-btn.active-fire .burner-body {
     box-shadow: 0 0 12px rgba(255, 234, 167, 0.8), inset 3px 0 0 rgba(255,255,255,0.45);
   }
+  /* ПРОФИЛЬ ЛАБОРАНТА И РЕЙТИНГ (v2.3) */
+  .prof-card {
+    background: #f5f6fa; border: 2.5px solid #2d3436;
+    border-radius: 12px; padding: 12px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .prof-ava-big {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: #ffeaa7; border: 2.5px solid #2d3436;
+    font-size: 30px; display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .ava-grid {
+    display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0;
+  }
+  .ava-opt {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: #dfe6e9; border: 2px solid #2d3436;
+    font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ava-opt.selected {
+    background: #ffeaa7; transform: scale(1.08);
+    box-shadow: 0 2px 0 #2d3436;
+  }
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 8px; margin-top: 10px;
+  }
+  .stat-box {
+    background: #fff; border: 2px solid #2d3436;
+    border-radius: 8px; padding: 8px; text-align: center;
+  }
+  .stat-val { font-size: 16px; font-weight: bold; color: #0984e3; }
+  .stat-lbl { font-size: 11px; color: #636e72; margin-top: 2px; }
+  .nick-input {
+    width: 100%; box-sizing: border-box; padding: 8px 10px;
+    border: 2.5px solid #2d3436; border-radius: 8px;
+    font-size: 14px; font-weight: bold; margin-top: 4px;
+  }
+  .lb-row {
+    background: #fff; border: 2px solid #2d3436;
+    border-radius: 9px; padding: 7px 10px;
+    display: flex; justify-content: space-between;
+    align-items: center; gap: 8px; font-size: 12.5px;
+  }
+  .lb-row.me {
+    background: #eefaf6; border-color: #00b894;
+  }
+  .lb-rank {
+    font-weight: bold; width: 28px; text-align: center;
+  }
 /* >>>>>> КОНЕЦ ОКНА 4 <<<<<< */
 
 </style>
@@ -875,10 +927,11 @@
     <button id="btn-gear" onclick="openGear()">🥽 Обмундирование</button>
     <button id="btn-menu" onclick="openMenu()">⚙️ Меню</button>
   </div>
-  <div class="stats">
+   <div class="stats">
     <span class="money">💰 <span id="money">100</span> ₽</span>
     <span class="hp">❤️ ТБ: <span id="hp">100</span>%</span>
-    <button id="btn-quests" onclick="openQuests()" style="margin-left: 12px; background: #fdcb6e; color: #2d3436;">📋 Задания (<span id="quest-done-count">0</span>/4)</button>
+    <button id="btn-quests" onclick="openQuests()" style="margin-left: 8px; padding: 6px 10px; font-size: 12px; background: #fdcb6e; color: #2d3436;">📋 Задания (<span id="quest-done-count">0</span>/4)</button>
+    <button id="btn-xp-quests" onclick="openXpQuests()" style="margin-left: 4px; padding: 6px 10px; font-size: 12px; background: #a29bfe; color: #fff;">⭐ Опыт (<span id="xp-quest-done-count">0</span>/10)</button>
   </div>
 </div>
 
@@ -1153,13 +1206,80 @@
       <button class="btn-close" onclick="closeMenu()">✖</button>
     </div>
     <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+      <button class="action" style="background:#00cec9; color:#2d3436; font-size:14px;" onclick="openProfile()">👤 Профиль и Рейтинг</button>
       <button class="action" style="background:#00b894; color:#fff; font-size:14px;" onclick="saveGame(true)">💾 Сохранить прогресс</button>
       <button class="action" id="btn-hints" style="background:#0984e3; color:#fff; font-size:14px;" onclick="toggleHints()">📖 Подсказки: ВКЛ</button>
       <button class="action" style="background:#fdcb6e; color:#2d3436; font-size:14px;" onclick="openAchievements()">🏆 Достижения (<span id="ach-count">0/4</span>)</button>
-      <button class="action" style="background:#6c5ce7; color:#fff; font-size:14px;" onclick="openUpdates()">📜 Обновления (v2.2)</button>
+      <button class="action" style="background:#6c5ce7; color:#fff; font-size:14px;" onclick="openUpdates()">📜 Обновления (v2.3.1)</button>
       <button class="action" style="background:#d63031; color:#fff; font-size:14px;" onclick="resetGame()">🔄 Сбросить игру и начать заново</button>
     </div>
     <div id="save-status" style="font-size:12px; color:#636e72; margin-top:10px;">Автосохранение активно</div>
+  </div>
+</div>
+<div class="modal-bg" id="profile-modal">
+  <div class="modal-box" style="width:480px; text-align:left;">
+    <div class="modal-top">
+      <b>👤 Кабинет химика</b>
+      <div class="tab-group">
+        <button id="tab-prof-me" class="active" onclick="switchProfTab('me')">Мой профиль</button>
+        <button id="tab-prof-top" onclick="switchProfTab('top')">🏆 Топ-15</button>
+        <button class="btn-close" onclick="closeProfile()">✖</button>
+      </div>
+    </div>
+
+    <div id="view-prof-me">
+      <div id="prof-reg-box" style="display:none;">
+        <div style="font-size:13px; margin-bottom:6px;">
+          Создай аккаунт, чтобы попасть в онлайн-рейтинг игроков:
+        </div>
+        <div style="font-size:12px; font-weight:bold;">Выбери аватар:</div>
+        <div class="ava-grid" id="ava-picker"></div>
+        <div style="font-size:12px; font-weight:bold; margin-top:6px;">Придумай уникальный ник:</div>
+        <input type="text" id="reg-nick-inp" class="nick-input" maxlength="16" placeholder="Например: Крутой_чувак">
+        <div id="reg-err" style="color:#d63031; font-size:12px; margin-top:4px;"></div>
+        <button class="action btn-buy" style="width:100%; margin-top:10px;" onclick="registerPlayer()">✅ Зарегистрироваться</button>
+      </div>
+
+      <div id="prof-info-box" style="display:none;">
+        <div class="prof-card" style="flex-direction:column; align-items:stretch;">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div class="prof-ava-big" id="prof-ava-show">🧪</div>
+            <div style="flex:1;">
+              <div style="font-size:17px; font-weight:bold;" id="prof-nick-show">Ник</div>
+              <button class="action" id="btn-prof-title" onclick="toggleRankPanel()" style="margin:4px 0 0 0; padding:4px 10px; font-size:12px; background:#ffeaa7; color:#2d3436;">🏅 Титул: Новичок 🌱 ▾</button>
+              <div style="font-size:11px; color:#636e72; margin-top:4px;" id="prof-sync-lbl">Синхронизировано с сервером</div>
+            </div>
+          </div>
+
+          <div id="rank-progress-box" style="display:none; margin-top:10px; padding-top:8px; border-top:1.5px dashed #b2bec3;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:bold;">
+              <span id="rank-cur-lbl">Новичок 🌱</span>
+              <span id="rank-next-lbl" style="color:#0984e3;">До «Лаборант»: 0 / 10 XP</span>
+            </div>
+            <div style="height:12px; background:#dfe6e9; border:2px solid #2d3436; border-radius:7px; margin-top:5px; overflow:hidden;">
+              <div id="rank-bar-fill" style="height:100%; width:0%; background:#00b894; transition:0.3s;"></div>
+            </div>
+            <div style="font-size:11px; color:#636e72; margin-top:6px; line-height:1.4;">
+              <b>Лестница титулов:</b> Новичок (0) ➔ Лаборант (10) ➔ Химик (50) ➔ Исследователь (120) ➔ Профессор (250) ➔ Академик (500 XP)
+            </div>
+          </div>
+        </div>
+               <div class="stat-grid">
+          <div class="stat-box"><div class="stat-val" id="st-cooked">0</div><div class="stat-lbl">Всего сварено веществ</div></div>
+          <div class="stat-box"><div class="stat-val" id="st-unique">0 / 0</div><div class="stat-lbl">Открыто уникальных</div></div>
+          <div class="stat-box"><div class="stat-val" id="st-quests">0</div><div class="stat-lbl">Выполнено заданий</div></div>
+          <div class="stat-box"><div class="stat-val" id="st-earned">0 ₽</div><div class="stat-lbl">Заработано за всё время</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-prof-top" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:12px; color:#636e72;">Лучшие химики по открытым веществам и сваркам:</span>
+        <button class="action btn-clear" style="font-size:11px; padding:3px 8px;" onclick="loadLeaderboard()">🔄 Обновить</button>
+      </div>
+      <div id="lb-list" style="max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
   </div>
 </div>
 
@@ -1170,8 +1290,22 @@
       <button class="btn-close" onclick="closeUpdates()">✖</button>
     </div>
     <div style="max-height:270px; overflow-y:auto; padding-right:6px; font-size:13px; line-height:1.45;">
+
+
       <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
-        <b style="color:#00b894;">Версия 2.2 (Текущая) — Обновление «Графическое» 🎨</b><br>
+      <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
+        <b style="color:#0984e3;">Версия 2.3.1</b> — Адаптация интерфейса для смартфонов<br>
+        • Вытяжка на мобильном экране размещена по центру над таблицей Менделеева без перекрытий, а уведомления о захвате газов адаптированы по ширине.<br>
+        • Улучшена прокрутка и масштабирование всплывающих окон (Профиль, Задания, Опыт, СИЗ) на узких экранах.
+      </div>
+        <b style="color:#0984e3;">Версия 2.3 (Текущая) — Обновление «Онлайн ХимЛаб» 🏆</b><br>
+        • <b>Кабинет химика и онлайн-рейтинг:</b> в Меню добавлена регистрация уникального ника с выбором аватара, личная статистика и таблица лидеров <b>Топ-15</b>.<br>
+        • <b>Система титулов и опыта (XP):</b> в профиле появилась кнопка титула со шкалой прогресса от <i>Новичка</i> до <i>Академика</i>.<br>
+        • <b>Задания на опыт (⭐ Опыт):</b> новая панель из 10 веществ (+1 XP за каждое), обновляющаяся через 8 часов после первой сдачи.<br>
+        • <b>Ускоренные заказы на деньги:</b> обычные задания теперь обновляются каждые 12 часов с таймером обратного отсчёта.
+      </div>
+      <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
+        <b style="color:#00b894;">Версия 2.2 — Обновление «Графическое» 🎨</b><br>
         • <b>Новые текстуры элементов и веществ:</b> текстуры элементов получили улучшенную графику, а газы получили анимацию.<br>
         • <b>Индивидуальные осадки и растворы:</b> все 10 осадков окрашены в свои реальные цвета (голубой Cu(OH)₂, чёрный CuS, бурый Fe(OH)₃ и др.) в пробирке и на фильтре.<br>
         • <b>Миниатюры на Складе:</b> внутри баночек виден сам реактив, а крышки окрашены по классам соединений.<br>
@@ -1279,15 +1413,31 @@
 <div class="modal-bg" id="quests-modal">
   <div class="modal-box" style="width:480px; text-align:left;">
     <div class="modal-top">
-      <b>📋 Ежедневные задания лаборатории</b>
+      <b>📋 Задания на деньги (раз в 12 ч.)</b>
       <button class="btn-close" onclick="closeQuests()">✖</button>
     </div>
-    <div style="font-size:12px; color:#636e72; margin-bottom:10px;">
-      Синтезируй нужные вещества, убери их на Склад и сдай заказчику за повышенную награду! Новые задания появляются каждый день.
+    <div style="display:flex; justify-content:space-between; font-size:12px; color:#636e72; margin-bottom:8px;">
+      <span>Сдай вещества со Склада за рубли!</span>
+      <b id="quest-timer-lbl" style="color:#0984e3;">Обновление: 12ч 00м</b>
     </div>
-    <div id="quests-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+    <div id="quests-list" style="display:flex; flex-direction:column; gap:8px;"></div>
   </div>
 </div>
+
+<div class="modal-bg" id="xp-quests-modal">
+  <div class="modal-box" style="width:490px; text-align:left;">
+    <div class="modal-top">
+      <b>⭐ Задания на опыт (10 веществ)</b>
+      <button class="btn-close" onclick="closeXpQuests()">✖</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:12px; color:#636e72; margin-bottom:8px;">
+      <span>+1 балл опыта за каждое вещество!</span>
+      <b id="xp-timer-lbl" style="color:#6c5ce7;">Таймер 8ч пойдёт после 1-й сдачи</b>
+    </div>
+    <div id="xp-quests-list" style="max-height:290px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-right:4px;"></div>
+  </div>
+</div>
+
 <!-- >>>>>> КОНЕЦ ОКНА 5 <<<<<< -->
 <!-- ========================================== -->
 <!-- >>>>>> НАЧАЛО ОКНА 6А: МАГАЗИН <<<<<< -->
@@ -1554,7 +1704,7 @@
 </div>
 
 <div id="info">📖 Справочник химика:
-Новое обновление уделённое переработке графических элементов. Подробнее в списке обновлений.</div>
+Загляните в меню и создайте себе аккаунт! Теперь вы можете соревноваться с другими игроками по онлайн рейтингу. Подробнее в истории обновлений.</div>
 <script>
 // >>>>>> НАЧАЛО ОКНА 6Б: БАЗА ДАННЫХ (ЧАСТЬ 1) <<<<<<
 var money = 100, hp = 100, inv = {}, busy = false, rackOpen = false, burnerOn = false;
@@ -2764,6 +2914,7 @@ function checkReaction(tubeId) {
 
   if ((a === 'Na' && b === 'H2O') || (a === 'H2O' && b === 'Na')) {
     t.items = ['NaOH']; t.ready = 'NaOH'; t.split = null;
+    recordSynthesis('NaOH');
     if (isHot) {
       var taken2 = applyDamage(35);
       triggerFX(tubeId, 'fx-flash');
@@ -2789,11 +2940,13 @@ function checkReaction(tubeId) {
       t.items = [r.split[0], r.split[1]];
       t.ready = null;
       t.split = r.split;
+      recordSynthesis(r.split[0]); recordSynthesis(r.split[1]);
       document.getElementById('info').innerText = '📖 Справочник химика:\n⚗️ ' + r.msg;
     } else {
       t.items = [r.res];
       t.ready = r.res;
       t.split = null;
+      recordSynthesis(r.res);
       if (r.gas) captureGas(r.gas);
       showInfo(r.res, true, r.msg + ' (Готовый реактив можно перетащить обратно на Склад!)');
     }
@@ -2819,6 +2972,7 @@ function captureGas(gasData) {
     var g = list[i];
     if (!db[g]) continue;
     inv[g] = (inv[g] || 0) + 1;
+    recordSynthesis(g);
     labels.push(db[g].name + ' (' + g + ')');
   }
   if (labels.length === 0) return;
@@ -2852,6 +3006,7 @@ function checkDecomposition() {
   t.items = [d.res];
   t.ready = d.res;
   t.split = null;
+  recordSynthesis(d.res);
   if (d.gas) captureGas(d.gas);
   showInfo(d.res, true, d.msg);
   updateUI();
@@ -3198,37 +3353,45 @@ function renderGearUI() {
   document.getElementById('bar-goggles').style.width = pctO + '%';
 }
 
-var dailyQuests = { date: '', list: [] };
+var dailyQuests = { resetAt: 0, list: [] };
+var xpQuests = { resetAt: 0, list: [] };
 
-function getTodayStr() {
-  var d = new Date();
-  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+function formatLeftTime(ms) {
+  if (ms <= 0) return '00ч 00м';
+  var mins = Math.ceil(ms / 60000);
+  var h = Math.floor(mins / 60);
+  var m = mins % 60;
+  return (h < 10 ? '0' + h : h) + 'ч ' + (m < 10 ? '0' + m : m) + 'м';
 }
 
-function ensureDailyQuests() {
-  var today = getTodayStr();
-  if (dailyQuests.date === today && dailyQuests.list.length === 4) return;
-
+function getCompoundPool() {
   var pool = [];
-  var baseEls = { 'H': 1, 'Li': 1, 'Be': 1, 'C': 1, 'N': 1, 'O': 1, 'Na': 1, 'S': 1, 'Fe': 1, 'Cu': 1, 'Ag': 1, 'Au': 1 };
+  var base = {
+    'H': 1, 'Li': 1, 'Be': 1, 'C': 1, 'N': 1, 'O': 1,
+    'Na': 1, 'S': 1, 'Fe': 1, 'Cu': 1, 'Ag': 1, 'Au': 1
+  };
   for (var sym in db) {
-    if (!baseEls[sym]) pool.push(sym);
+    if (!base[sym]) pool.push(sym);
   }
-
   for (var i = pool.length - 1; i > 0; i--) {
     var j = Math.floor(Math.random() * (i + 1));
     var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
   }
+  return pool;
+}
 
-  var chosen = pool.slice(0, 4);
+function ensureDailyQuests() {
+  var now = Date.now();
+  if (dailyQuests.resetAt > now && dailyQuests.list.length === 4) return;
+
+  var chosen = getCompoundPool().slice(0, 4);
   var newList = [];
   for (var k = 0; k < chosen.length; k++) {
     var el = chosen[k];
     var reward = Math.round((db[el].price * 1.5) / 5) * 5;
     newList.push({ el: el, reward: reward, done: false });
   }
-
-  dailyQuests = { date: today, list: newList };
+  dailyQuests = { resetAt: now + 12 * 3600 * 1000, list: newList };
   saveGame(false);
 }
 
@@ -3245,19 +3408,25 @@ function claimQuest(idx) {
   var q = dailyQuests.list[idx];
   if (!q || q.done) return;
   if (!inv[q.el] || inv[q.el] <= 0) {
-    alert('Сначала синтезируй ' + db[q.el].name + ' (' + q.el + ') и перетащи баночку на Склад!');
+    alert('Сначала синтезируй ' + db[q.el].name + ' (' + q.el + ') и убери на Склад!');
     return;
   }
   inv[q.el]--;
   q.done = true;
   money += q.reward;
-  document.getElementById('info').innerText = '📖 Справочник химика:\n🎉 Задание выполнено! Сдано: ' + db[q.el].name + ' (' + q.el + '). Награда: +' + q.reward + ' ₽!';
+  playerProfile.questsDone = (playerProfile.questsDone || 0) + 1;
+  playerProfile.totalEarned = (playerProfile.totalEarned || 0) + q.reward;
+  syncProfileToCloud();
+  document.getElementById('info').innerText =
+    '📖 Справочник:\n🎉 Заказ сдан: ' + db[q.el].name + ' (' + q.el + '). Награда: +' + q.reward + ' ₽!';
   updateUI();
   renderQuestsUI();
 }
-
 function renderQuestsUI() {
   ensureDailyQuests();
+  var tLbl = document.getElementById('quest-timer-lbl');
+  if (tLbl) tLbl.innerText = 'Обновление: ' + formatLeftTime(dailyQuests.resetAt - Date.now());
+
   var box = document.getElementById('quests-list');
   if (!box) return;
   box.innerHTML = '';
@@ -3270,40 +3439,350 @@ function renderQuestsUI() {
     var hasOnShelf = (inv[q.el] && inv[q.el] > 0);
 
     var row = document.createElement('div');
-    row.style.cssText = 'background:#f5f6fa; border:2.5px solid #2d3436; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px;';
+    row.style.cssText = 'background:#f5f6fa; border:2px solid #2d3436; border-radius:9px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;';
     if (q.done) row.style.opacity = '0.65';
 
     var left = document.createElement('div');
-    left.innerHTML = '<div style="font-weight:bold; font-size:14px;">' + (i + 1) + '. Получить: ' + item.name + ' (' + q.el + ')</div>' +
-                     '<div style="font-size:12px; color:#636e72; margin-top:2px;">Награда: <b style="color:#00b894;">+' + q.reward + ' ₽</b>' +
-                     (q.done ? '' : (hasOnShelf ? ' • <span style="color:#0984e3; font-weight:bold;">Есть на складе!</span>' : ' • Нет на складе')) + '</div>';
+    left.innerHTML = '<div style="font-weight:bold; font-size:13px;">' + (i + 1) + '. ' + item.name + ' (' + q.el + ')</div>' +
+                     '<div style="font-size:11.5px; color:#636e72;">Награда: <b style="color:#00b894;">+' + q.reward + ' ₽</b>' +
+                     (q.done ? '' : (hasOnShelf ? ' • <b style="color:#0984e3;">Есть на складе</b>' : ' • Нет на складе')) + '</div>';
 
     var right = document.createElement('div');
     if (q.done) {
-      right.innerHTML = '<span style="background:#00b894; color:#fff; border:2px solid #2d3436; border-radius:8px; padding:5px 10px; font-weight:bold; font-size:12px;">✅ Выполнено</span>';
+      right.innerHTML = '<span style="background:#00b894; color:#fff; border:2px solid #2d3436; border-radius:7px; padding:4px 8px; font-weight:bold; font-size:11px;">✅ Сдано</span>';
     } else {
       var btn = document.createElement('button');
       btn.className = 'action';
       btn.innerText = hasOnShelf ? 'Сдать +' + q.reward + '₽' : 'Не готово';
       btn.style.background = hasOnShelf ? '#00b894' : '#dfe6e9';
       btn.style.color = hasOnShelf ? '#fff' : '#636e72';
-      btn.style.fontSize = '12px';
+      btn.style.fontSize = '11px';
       btn.onclick = (function(index) { return function() { claimQuest(index); }; })(i);
       right.appendChild(btn);
     }
-
     row.appendChild(left);
     row.appendChild(right);
     box.appendChild(row);
   }
-
   var badge = document.getElementById('quest-done-count');
   if (badge) badge.innerText = doneCnt;
 }
 
+function ensureXpQuests() {
+  var now = Date.now();
+  var expired = (xpQuests.resetAt > 0 && now >= xpQuests.resetAt);
+  if (!expired && xpQuests.list.length === 10) return;
+
+  var chosen = getCompoundPool().slice(0, 10);
+  var newList = [];
+  for (var k = 0; k < chosen.length; k++) {
+    newList.push({ el: chosen[k], done: false });
+  }
+  xpQuests = { resetAt: 0, list: newList };
+  saveGame(false);
+}
+
+function openXpQuests() {
+  ensureXpQuests();
+  renderXpQuestsUI();
+  document.getElementById('xp-quests-modal').className = 'modal-bg open';
+}
+function closeXpQuests() {
+  document.getElementById('xp-quests-modal').className = 'modal-bg';
+}
+
+function claimXpQuest(idx) {
+  var q = xpQuests.list[idx];
+  if (!q || q.done) return;
+  if (!inv[q.el] || inv[q.el] <= 0) {
+    alert('Сначала синтезируй ' + db[q.el].name + ' (' + q.el + ') и убери на Склад!');
+    return;
+  }
+  inv[q.el]--;
+  q.done = true;
+  if (xpQuests.resetAt === 0) {
+    xpQuests.resetAt = Date.now() + 8 * 3600 * 1000;
+  }
+  playerProfile.xp = (playerProfile.xp || 0) + 1;
+  syncProfileToCloud();
+  document.getElementById('info').innerText =
+    '📖 Справочник:\n⭐ Опыт получен! Сдано: ' + db[q.el].name + ' (' + q.el + '). +1 XP (Всего: ' + playerProfile.xp + ' XP)!';
+  updateUI();
+  renderXpQuestsUI();
+}
+
+function renderXpQuestsUI() {
+  ensureXpQuests();
+  var lbl = document.getElementById('xp-timer-lbl');
+  if (lbl) {
+    lbl.innerText = (xpQuests.resetAt > 0)
+      ? 'Обновление: ' + formatLeftTime(xpQuests.resetAt - Date.now())
+      : 'Таймер 8ч пойдёт после 1-й сдачи';
+  }
+
+  var box = document.getElementById('xp-quests-list');
+  if (!box) return;
+  box.innerHTML = '';
+  var doneCnt = 0;
+
+  for (var i = 0; i < xpQuests.list.length; i++) {
+    var q = xpQuests.list[i];
+    if (q.done) doneCnt++;
+    var item = db[q.el];
+    var hasOnShelf = (inv[q.el] && inv[q.el] > 0);
+
+    var row = document.createElement('div');
+    row.style.cssText = 'background:#f5f6fa; border:2px solid #2d3436; border-radius:9px; padding:7px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;';
+    if (q.done) row.style.opacity = '0.65';
+
+    var left = document.createElement('div');
+    left.innerHTML = '<div style="font-weight:bold; font-size:13px;">' + (i + 1) + '. ' + item.name + ' (' + q.el + ')</div>' +
+                     '<div style="font-size:11px; color:#636e72;">Награда: <b style="color:#6c5ce7;">+1 XP</b>' +
+                     (q.done ? '' : (hasOnShelf ? ' • <b style="color:#0984e3;">Есть на складе</b>' : ' • Нет на складе')) + '</div>';
+
+    var right = document.createElement('div');
+    if (q.done) {
+      right.innerHTML = '<span style="background:#6c5ce7; color:#fff; border:2px solid #2d3436; border-radius:7px; padding:4px 8px; font-weight:bold; font-size:11px;">⭐ +1 XP</span>';
+    } else {
+      var btn = document.createElement('button');
+      btn.className = 'action';
+      btn.innerText = hasOnShelf ? 'Сдать +1 XP' : 'Не готово';
+      btn.style.background = hasOnShelf ? '#6c5ce7' : '#dfe6e9';
+      btn.style.color = hasOnShelf ? '#fff' : '#636e72';
+      btn.style.fontSize = '11px';
+      btn.onclick = (function(index) { return function() { claimXpQuest(index); }; })(i);
+      right.appendChild(btn);
+    }
+    row.appendChild(left);
+    row.appendChild(right);
+    box.appendChild(row);
+  }
+  var badge = document.getElementById('xp-quest-done-count');
+  if (badge) badge.innerText = doneCnt;
+}
+
+var FB_URL = 'https://' + 'himlab2d-default-rtdb' + '.firebaseio.com';
+
+var playerProfile = {
+  id: '', nick: '', avatar: '🧪', xp: 0,
+  cooked: 0, discovered: {}, questsDone: 0, totalEarned: 0
+};
+var avaIcons = ['🧪', '👨‍🔬', '👩‍🔬', '⚛️', '🥽', '👑', '🔥', '💎'];
+var pickedAva = '🧪';
+
+var rankTiers = [
+  { min: 0,   name: 'Новичок 🌱' },
+  { min: 10,  name: 'Лаборант 🧪' },
+  { min: 50,  name: 'Химик ⚗️' },
+  { min: 120, name: 'Исследователь 🔬' },
+  { min: 250, name: 'Профессор 🎓' },
+  { min: 500, name: 'Академик 👑' }
+];
+
+function getRankInfo(xpVal) {
+  var xp = xpVal || 0;
+  var curIdx = 0;
+  for (var i = 0; i < rankTiers.length; i++) {
+    if (xp >= rankTiers[i].min) curIdx = i;
+  }
+  var cur = rankTiers[curIdx];
+  var next = rankTiers[curIdx + 1] || null;
+  var pct = next ? Math.min(100, Math.round(((xp - cur.min) / (next.min - cur.min)) * 100)) : 100;
+  return { cur: cur, next: next, xp: xp, pct: pct };
+}
+
+function getChemRank(xpVal) {
+  return getRankInfo(xpVal).cur.name;
+}
+
+function recordSynthesis(elSym) {
+  if (!elSym || !db[elSym]) return;
+  playerProfile.cooked = (playerProfile.cooked || 0) + 1;
+  if (!playerProfile.discovered) playerProfile.discovered = {};
+  playerProfile.discovered[elSym] = true;
+  syncProfileToCloud();
+}
+
+function openProfile() {
+  closeMenu();
+  switchProfTab('me');
+  renderProfileUI();
+  document.getElementById('profile-modal').className = 'modal-bg open';
+}
+function closeProfile() {
+  document.getElementById('profile-modal').className = 'modal-bg';
+}
+function switchProfTab(t) {
+  document.getElementById('view-prof-me').style.display = (t === 'me') ? 'block' : 'none';
+  document.getElementById('view-prof-top').style.display = (t === 'top') ? 'block' : 'none';
+  document.getElementById('tab-prof-me').className = (t === 'me') ? 'active' : '';
+  document.getElementById('tab-prof-top').className = (t === 'top') ? 'active' : '';
+  if (t === 'top') loadLeaderboard();
+}
+function toggleRankPanel() {
+  var box = document.getElementById('rank-progress-box');
+  if (!box) return;
+  box.style.display = (box.style.display === 'none') ? 'block' : 'none';
+}
+
+function renderProfileUI() {
+  var regBox = document.getElementById('prof-reg-box');
+  var infoBox = document.getElementById('prof-info-box');
+  if (!playerProfile.id) {
+    regBox.style.display = 'block';
+    infoBox.style.display = 'none';
+    var grid = document.getElementById('ava-picker');
+    grid.innerHTML = '';
+    for (var i = 0; i < avaIcons.length; i++) {
+      var b = document.createElement('div');
+      b.className = (avaIcons[i] === pickedAva) ? 'ava-opt selected' : 'ava-opt';
+      b.innerText = avaIcons[i];
+      b.onclick = (function(ic) {
+        return function() { pickedAva = ic; renderProfileUI(); };
+      })(avaIcons[i]);
+      grid.appendChild(b);
+    }
+    return;
+  }
+
+  regBox.style.display = 'none';
+  infoBox.style.display = 'block';
+  var uCnt = Object.keys(playerProfile.discovered || {}).length;
+  var totalDb = Object.keys(db).length;
+  var rInfo = getRankInfo(playerProfile.xp || 0);
+
+  document.getElementById('prof-ava-show').innerText = playerProfile.avatar;
+  document.getElementById('prof-nick-show').innerText = playerProfile.nick;
+  document.getElementById('btn-prof-title').innerText = '🏅 Титул: ' + rInfo.cur.name + ' ▾';
+  document.getElementById('rank-cur-lbl').innerText = rInfo.cur.name;
+  document.getElementById('rank-next-lbl').innerText = rInfo.next
+    ? ('До «' + rInfo.next.name + '»: ' + rInfo.xp + ' / ' + rInfo.next.min + ' XP')
+    : ('Макс. титул • Всего: ' + rInfo.xp + ' XP');
+  document.getElementById('rank-bar-fill').style.width = rInfo.pct + '%';
+
+  document.getElementById('st-cooked').innerText = playerProfile.cooked || 0;
+  document.getElementById('st-unique').innerText = uCnt + ' / ' + totalDb;
+  document.getElementById('st-quests').innerText = playerProfile.questsDone || 0;
+  document.getElementById('st-earned').innerText = (playerProfile.totalEarned || 0) + ' ₽';
+}
+function registerPlayer() {
+  var inp = document.getElementById('reg-nick-inp');
+  var err = document.getElementById('reg-err');
+  var rawNick = inp.value.trim();
+  if (rawNick.length < 3) {
+    err.innerText = '⚠️ Ник должен быть не короче 3 символов!';
+    return;
+  }
+  err.innerText = '⏳ Проверяем ник в базе...';
+
+  fetch(FB_URL + '/players.json')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data) {
+        for (var k in data) {
+          if (data[k] && data[k].nick && data[k].nick.toLowerCase() === rawNick.toLowerCase()) {
+            err.innerText = '❌ Этот ник уже занят другим химиком!';
+            return;
+          }
+        }
+      }
+      playerProfile.id = 'p_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+      playerProfile.nick = rawNick;
+      playerProfile.avatar = pickedAva;
+      for (var el in inv) {
+        if (inv[el] > 0) playerProfile.discovered[el] = true;
+      }
+      err.innerText = '';
+      saveGame(false);
+      syncProfileToCloud();
+      renderProfileUI();
+    })
+    .catch(function() {
+      err.innerText = '⚠️ Нет связи с сервером! Проверь интернет или VPN.';
+    });
+}
+
+function syncProfileToCloud() {
+  if (!playerProfile.id) return;
+  var uCnt = Object.keys(playerProfile.discovered || {}).length;
+  var payload = {
+    nick: playerProfile.nick,
+    avatar: playerProfile.avatar,
+    cooked: playerProfile.cooked || 0,
+    unique: uCnt,
+    xp: playerProfile.xp || 0,
+    quests: playerProfile.questsDone || 0,
+    earned: playerProfile.totalEarned || 0,
+    updated: Date.now()
+  };
+  fetch(FB_URL + '/players/' + playerProfile.id + '.json', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(function() {
+    var lbl = document.getElementById('prof-sync-lbl');
+    if (lbl) lbl.innerText = '✅ Синхронизировано с облаком';
+  }).catch(function() {});
+}
+
+function loadLeaderboard() {
+  var box = document.getElementById('lb-list');
+  box.innerHTML = '<div style="font-size:12px; color:#636e72; padding:12px;">⏳ Загружаем рейтинг химиков...</div>';
+
+  fetch(FB_URL + '/players.json')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data) {
+        box.innerHTML = '<div style="font-size:12px; color:#636e72; padding:12px;">Пока никого нет. Стань первым!</div>';
+        return;
+      }
+      var list = [];
+      for (var id in data) {
+        if (data[id] && data[id].nick) {
+          data[id].id = id;
+          list.push(data[id]);
+        }
+      }
+      list.sort(function(a, b) {
+        if ((b.unique || 0) !== (a.unique || 0)) return (b.unique || 0) - (a.unique || 0);
+        return (b.cooked || 0) - (a.cooked || 0);
+      });
+
+      var top = list.slice(0, 15);
+      box.innerHTML = '';
+      var medals = ['🥇', '🥈', '🥉'];
+      for (var i = 0; i < top.length; i++) {
+        var p = top[i];
+        var isMe = (p.id === playerProfile.id);
+        var row = document.createElement('div');
+        row.className = isMe ? 'lb-row me' : 'lb-row';
+        var place = medals[i] || ('#' + (i + 1));
+        row.innerHTML =
+          '<div style="display:flex; align-items:center; gap:6px;">' +
+            '<span class="lb-rank">' + place + '</span>' +
+            '<span style="font-size:18px;">' + (p.avatar || '🧪') + '</span>' +
+            '<div><b>' + p.nick + '</b>' + (isMe ? ' (Вы)' : '') +
+            '<div style="font-size:10.5px; color:#636e72;">' + getChemRank(p.xp || 0) + '</div></div>' +
+          '</div>' +
+          '<div style="text-align:right; font-size:11px;">' +
+            '<div>Открыто: <b>' + (p.unique || 0) + '</b></div>' +
+            '<div style="color:#636e72;">Сварок: ' + (p.cooked || 0) + '</div>' +
+          '</div>';
+        box.appendChild(row);
+      }
+    })
+    .catch(function() {
+      box.innerHTML = '<div style="font-size:12px; color:#d63031; padding:12px;">⚠️ Не удалось загрузить рейтинг.</div>';
+    });
+}
+
 function saveGame(manual) {
   try {
-    var data = { money: money, hp: hp, inv: inv, hintsOn: hintsOn, gear: gear, dailyQuests: dailyQuests, unlockedAch: unlockedAch };
+    var data = {
+      money: money, hp: hp, inv: inv, hintsOn: hintsOn,
+      gear: gear, dailyQuests: dailyQuests, xpQuests: xpQuests,
+      unlockedAch: unlockedAch, playerProfile: playerProfile
+    };
     localStorage.setItem('chemlab_save_v1', JSON.stringify(data));
     if (manual) document.getElementById('save-status').innerText = '✅ Игра успешно сохранена!';
   } catch (e) {}
@@ -3318,8 +3797,10 @@ function loadGame() {
     if (typeof data.hp === 'number') hp = data.hp;
     if (data.inv) inv = data.inv;
     if (data.gear) gear = data.gear;
-    if (data.dailyQuests && data.dailyQuests.date) dailyQuests = data.dailyQuests;
+    if (data.dailyQuests && data.dailyQuests.resetAt) dailyQuests = data.dailyQuests;
+    if (data.xpQuests && Array.isArray(data.xpQuests.list)) xpQuests = data.xpQuests;
     if (data.unlockedAch) unlockedAch = data.unlockedAch;
+    if (data.playerProfile) playerProfile = data.playerProfile;
     if (typeof data.hintsOn === 'boolean') {
       hintsOn = data.hintsOn;
       document.getElementById('info').style.display = hintsOn ? 'block' : 'none';
@@ -3339,14 +3820,18 @@ updateUI = function() {
   renderGearUI();
   renderFunnelUI();
   renderQuestsUI();
+  renderXpQuestsUI();
   renderAchievementsUI();
   saveGame(false);
 };
 
 loadGame();
 ensureDailyQuests();
+ensureXpQuests();
 updateUI();
+if (playerProfile.id) syncProfileToCloud();
 </script>
+
 <!-- ========================================== -->
 <!-- >>>>>> НАЧАЛО ОКНА 9: МОБИЛЬНЫЙ РЕЖИМ <<<<<< -->
 <!-- ========================================== -->
@@ -3373,6 +3858,53 @@ updateUI();
 </style>
 
 <script>
+<!-- ========================================== -->
+<!-- >>>>>> НАЧАЛО ОКНА 9: МОБИЛЬНЫЙ РЕЖИМ <<<<<< -->
+<!-- ========================================== -->
+<style>
+  .touch-picked {
+    outline: 3.5px solid #ffeaa7 !important;
+    box-shadow: 0 0 14px #ffeaa7 !important;
+    transform: translateY(-5px) scale(1.05) !important;
+  }
+
+  @media (max-width: 760px) {
+    html, body { height: auto; min-height: 100%; overflow-y: auto; }
+    .nav { flex-wrap: wrap; gap: 6px; padding: 8px 10px; justify-content: center; }
+    .nav button { padding: 6px 10px; font-size: 12px; margin: 2px; }
+    .stats { font-size: 14px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; }
+    .lab-bg { min-height: 540px; height: auto; display: flex; flex-direction: column; justify-content: space-between; }
+
+    /* Вытяжка сверху по центру над таблицей Менделеева */
+    .wall-hood { position: static; transform: none; margin: 10px auto 0 auto; }
+    @keyframes hoodHum {
+      from { transform: scale(1); }
+      to { transform: scale(1.02); }
+    }
+    .hood-banner {
+      white-space: normal; width: 88%; max-width: 340px;
+      text-align: center; font-size: 12px; padding: 8px 12px;
+    }
+    .hood-banner.show { top: 52px; }
+
+    .mendeleev { position: static; width: 170px; height: auto; margin: 10px auto 4px auto; }
+    .cabinet { display: none; }
+    .lab-table { position: static; height: auto; margin-top: 12px; padding: 10px; }
+    .workspace { flex-direction: column; gap: 14px; align-items: center; }
+    .station-box { width: 100%; box-sizing: border-box; }
+    .tubes-row { gap: 16px; }
+    .drawer-rack, .funnel-rack { width: 88%; max-width: 300px; }
+    .seller-card { width: 90%; }
+
+    /* Удобные модальные окна на экране телефона */
+    .modal-bg { position: fixed; z-index: 50; }
+    .modal-box { max-height: 86vh; overflow-y: auto; padding: 12px; box-sizing: border-box; }
+    .btn-close { padding: 5px 11px; font-size: 13px; }
+  }
+</style>
+
+<script>
+
 // >>>>>> ОКНО 9: СЕНСОРНОЕ УПРАВЛЕНИЕ ДЛЯ ТЕЛЕФОНА <<<<<<
 (function() {
   var meta = document.createElement('meta');
