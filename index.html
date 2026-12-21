@@ -3849,32 +3849,6 @@ if (playerProfile.id) syncProfileToCloud();
     box-shadow: 0 0 14px #ffeaa7 !important;
     transform: translateY(-5px) scale(1.05) !important;
   }
-  @media (max-width: 760px) {
-    html, body { height: auto; min-height: 100%; overflow-y: auto; }
-    .nav { flex-wrap: wrap; gap: 6px; padding: 8px 10px; justify-content: center; }
-    .nav button { padding: 6px 10px; font-size: 12px; margin: 2px; }
-    .stats { font-size: 14px; }
-    .lab-bg { min-height: 540px; height: auto; display: flex; flex-direction: column; justify-content: space-between; }
-    .mendeleev { position: static; width: 170px; height: auto; margin: 10px auto 4px auto; }
-    .cabinet { display: none; }
-    .lab-table { position: static; height: auto; margin-top: 12px; padding: 10px; }
-    .workspace { flex-direction: column; gap: 14px; align-items: center; }
-    .station-box { width: 100%; box-sizing: border-box; }
-    .drawer-rack { width: 88%; max-width: 300px; }
-    .seller-card { width: 90%; }
-  }
-</style>
-
-<script>
-<!-- ========================================== -->
-<!-- >>>>>> НАЧАЛО ОКНА 9: МОБИЛЬНЫЙ РЕЖИМ <<<<<< -->
-<!-- ========================================== -->
-<style>
-  .touch-picked {
-    outline: 3.5px solid #ffeaa7 !important;
-    box-shadow: 0 0 14px #ffeaa7 !important;
-    transform: translateY(-5px) scale(1.05) !important;
-  }
 
   @media (max-width: 760px) {
     html, body { height: auto; min-height: 100%; overflow-y: auto; }
@@ -3883,7 +3857,6 @@ if (playerProfile.id) syncProfileToCloud();
     .stats { font-size: 14px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; }
     .lab-bg { min-height: 540px; height: auto; display: flex; flex-direction: column; justify-content: space-between; }
 
-    /* Вытяжка сверху по центру над таблицей Менделеева */
     .wall-hood { position: static; transform: none; margin: 10px auto 0 auto; }
     @keyframes hoodHum {
       from { transform: scale(1); }
@@ -3904,7 +3877,6 @@ if (playerProfile.id) syncProfileToCloud();
     .drawer-rack, .funnel-rack { width: 88%; max-width: 300px; }
     .seller-card { width: 90%; }
 
-    /* Удобные модальные окна на экране телефона */
     .modal-bg { position: fixed; z-index: 50; }
     .modal-box { max-height: 86vh; overflow-y: auto; padding: 12px; box-sizing: border-box; }
     .btn-close { padding: 5px 11px; font-size: 13px; }
@@ -3920,16 +3892,21 @@ if (playerProfile.id) syncProfileToCloud();
   document.head.appendChild(meta);
 
   var picked = null;
+  var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 
   function clearPick() {
     picked = null;
     var marked = document.querySelectorAll('.touch-picked');
-    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('touch-picked');
+    for (var i = 0; i < marked.length; i++) {
+      marked[i].classList.remove('touch-picked');
+    }
   }
 
   function highlightPick() {
     var marked = document.querySelectorAll('.touch-picked');
-    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('touch-picked');
+    for (var i = 0; i < marked.length; i++) {
+      marked[i].classList.remove('touch-picked');
+    }
     if (!picked) return;
     if (picked.type === 'TUBE') {
       var tEl = document.getElementById('tube' + picked.val);
@@ -3937,7 +3914,9 @@ if (playerProfile.id) syncProfileToCloud();
     } else if (picked.type === 'JAR') {
       var jars = document.querySelectorAll('#inv .jar');
       for (var j = 0; j < jars.length; j++) {
-        if (jars[j].getAttribute('data-el') === picked.val) jars[j].classList.add('touch-picked');
+        if (jars[j].getAttribute('data-el') === picked.val) {
+          jars[j].classList.add('touch-picked');
+        }
       }
     }
   }
@@ -3961,17 +3940,24 @@ if (playerProfile.id) syncProfileToCloud();
       var el = picked.val;
       clearPick();
       if (!inv[el] || inv[el] <= 0) return;
+
       if (targetId === 3) {
-        if (tubes[3].items.length >= 2) return;
+        if (tubes[3].items.length >= 2) {
+          document.getElementById('info').innerText = '📖 Справочник:\n⚠️ Пробирка на крепеже уже заполнена!';
+          return;
+        }
         inv[el]--;
         tubes[3].items.push(el);
         tubes[3].ready = (tubes[3].items.length === 1) ? el : null;
         if (tubes[3].items.length === 2) checkReaction(3);
         else { showInfo(el, false, ''); updateUI(); }
       } else {
-        if (tubes[targetId].items.length > 0) return;
+        if (tubes[targetId].items.length > 0) {
+          document.getElementById('info').innerText = '📖 Справочник:\n⚠️ В этой пробирке уже есть вещество!';
+          return;
+        }
         inv[el]--;
-        tubes[targetId].items = [el];
+        tubes[targetId].items = new Array(el);
         tubes[targetId].ready = el;
         showInfo(el, false, '');
         updateUI();
@@ -3987,17 +3973,30 @@ if (playerProfile.id) syncProfileToCloud();
     var jars = document.querySelectorAll('#inv .jar');
     for (var i = 0; i < jars.length; i++) {
       (function(card) {
+        if (isTouch) card.draggable = false;
         var titleText = card.querySelector('.jar-title').innerText;
         var sym = titleText.split(' ').shift();
         card.setAttribute('data-el', sym);
         card.onclick = function(ev) {
           if (ev.target.tagName === 'BUTTON') return;
           ev.stopPropagation();
-          if (picked && picked.type === 'JAR' && picked.val === sym) { clearPick(); return; }
+          if (picked && picked.type === 'JAR' && picked.val === sym) {
+            clearPick();
+            return;
+          }
           picked = { type: 'JAR', val: sym };
           highlightPick();
+          if (window.innerWidth <= 760 && rackOpen) {
+            toggleRack();
+          }
         };
       })(jars[i]);
+    }
+    if (isTouch) {
+      for (var tId = 1; tId <= 3; tId++) {
+        var tEl = document.getElementById('tube' + tId);
+        if (tEl) tEl.draggable = false;
+      }
     }
     highlightPick();
   }
@@ -4015,7 +4014,13 @@ if (playerProfile.id) syncProfileToCloud();
       var srcId = picked.val;
       clearPick();
       var t = tubes[srcId];
-      if (t.ready) { inv[t.ready] = (inv[t.ready] || 0) + 1; t.items = []; t.ready = null; t.split = null; updateUI(); }
+      if (t.ready) {
+        inv[t.ready] = (inv[t.ready] || 0) + 1;
+        t.items = new Array();
+        t.ready = null;
+        t.split = null;
+        updateUI();
+      }
     }
   };
 
