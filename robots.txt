@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://creatorthehimlab-2d.github.io/himlab-2D/sitemap.xml
