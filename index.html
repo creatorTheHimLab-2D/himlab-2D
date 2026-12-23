@@ -5010,6 +5010,46 @@ function syncProfileToCloud() {
   }).catch(function() {});
 }
  
+function checkGuestPrompt() {
+  if (!playerProfile.id && !sessionStorage.getItem('chemlab_prompt_seen')) {
+    setTimeout(function() {
+      if (!playerProfile.id) {
+        document.getElementById('reg-prompt-modal').className = 'modal-bg open';
+      }
+    }, 900);
+  }
+}
+
+function dismissRegPrompt() {
+  sessionStorage.setItem('chemlab_prompt_seen', '1');
+  document.getElementById('reg-prompt-modal').className = 'modal-bg';
+}
+
+function goRegisterNow() {
+  dismissRegPrompt();
+  openProfile();
+  setTimeout(function() {
+    var inp = document.getElementById('reg-nick-inp');
+    if (inp) inp.focus();
+  }, 150);
+}
+
+function deletePlayerAccount() {
+  if (!playerProfile.id) return;
+  if (!confirm('Точно удалить аккаунт «' + playerProfile.nick + '» из онлайн-рейтинга и сбросить профиль?')) return;
+
+  var oldId = playerProfile.id;
+  fetch(FB_URL + '/players/' + oldId + '.json', { method: 'DELETE' }).catch(function() {});
+
+  playerProfile = {
+    id: '', nick: '', avatar: '🧪', xp: 0,
+    cooked: 0, discovered: {}, questsDone: 0, totalEarned: 0
+  };
+  saveGame(false);
+  renderProfileUI();
+  document.getElementById('info').innerText = '📖 Справочник:\n🗑️ Аккаунт удалён из базы. Ты можешь зарегистрировать новый ник в любое время.';
+}
+ 
 function inspectPlayerCard(p) {
   document.getElementById('insp-ava').innerText = p.avatar || '🧪';
   document.getElementById('insp-nick').innerHTML = p.nick + getHostBadge(p.isHost);
@@ -5160,6 +5200,7 @@ ensureDailyQuests();
 ensureXpQuests();
 updateUI();
 if (playerProfile.id) syncProfileToCloud();
+else checkGuestPrompt();
 </script>
 
 <!-- ========================================== -->
