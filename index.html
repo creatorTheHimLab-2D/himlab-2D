@@ -3950,7 +3950,7 @@ function checkReaction(tubeId) {
   var b = t.items[0], a = t.items[1];
   var isHot = (tubeId === 3 && burnerOn);
 
- // 1. Разбавление серной кислоты (строго КИСЛОТУ В ВОДУ!)
+// 1. Разбавление серной кислоты (строго КИСЛОТУ В ВОДУ!)
   if ((a === 'H2O' && b === 'H2SO4') || (a === 'H2SO4' && b === 'H2O')) {
     t.items = ['H2SO4(разб.)']; t.ready = 'H2SO4(разб.)'; t.split = null;
     recordSynthesis('H2SO4(разб.)');
@@ -3963,26 +3963,11 @@ function checkReaction(tubeId) {
       triggerFX(tubeId, 'fx-smoke');
       showInfo('H2SO4(разб.)', true, '✅ Верно по ТБ! Ты влил КИСЛОТУ В ВОДУ — получена разбавленная серная кислота!');
     }
-         var toxic = { 'F':1, 'Cl':1, 'Br':1, 'H2S':1, 'NO2':1, 'SO2':1, 'PH3':1, 'HF':1, 'P4':1, 'NH3':1, 'CO':1 };
-      var hasToxic = toxic[a] || toxic[b] || (r.res && toxic[r.res]);
-      if (!hasToxic && r.gas) {
-        var gList = Array.isArray(r.gas) ? r.gas : [r.gas];
-        for (var gi = 0; gi < gList.length; gi++) if (toxic[gList[gi]]) hasToxic = true;
-      }
-      if (hasToxic) {
-        if (gear.goggles.name === 'Полнолицевой респиратор' && gear.goggles.dur > 0) {
-          gear.goggles.dur = Math.max(0, gear.goggles.dur - 5);
-          if (gear.goggles.dur === 0) { gear.goggles.name = 'Не надета'; gear.goggles.max = 0; }
-        } else {
-          hp = Math.max(0, hp - 15);
-          document.getElementById('info').innerText += '\n☠️ ОПАСНО! Воздействие ядовитых паров: падение здоровья на 15%! Очки и перчатки от газов не защищают — требуется Полнолицевой респиратор!';
-        }
-      }
     updateUI();
-    if (hp === 0) { alert('☠️ Критическое воздействие ядовитых газов! Сброс состояния и перезапуск.'); resetGame(); }
     if (hp === 0) { alert('💥 Нарушение техники безопасности! Начинаем заново.'); resetGame(); }
     return;
   }
+
 
   // 2. Разбавление азотной кислоты (КИСЛОТУ В ВОДУ!)
   if ((a === 'H2O' && b === 'HNO3') || (a === 'HNO3' && b === 'HNO3') || (a === 'HNO3' && b === 'H2O')) {
@@ -4024,7 +4009,7 @@ function checkReaction(tubeId) {
   var cond = isHot ? 'heat' : 'cold';
   var r = recipes[pair.join('+') + '+' + cond];
 
-   if (r) {
+  if (r) {
     triggerFX(tubeId, r.fx);
     if (r.split) {
       t.items = [r.split[0], r.split[1]];
@@ -4040,8 +4025,25 @@ function checkReaction(tubeId) {
       if (r.gas) captureGas(r.gas);
       showInfo(r.res, true, r.msg + ' (Готовый реактив можно перетащить обратно на Склад!)');
     }
+    var toxic = { 'F':1, 'Cl':1, 'Br':1, 'H2S':1, 'NO2':1, 'SO2':1, 'PH3':1, 'HF':1, 'P4':1, 'NH3':1, 'CO':1 };
+    var hasToxic = toxic[a] || toxic[b] || (r.res && toxic[r.res]);
+    if (!hasToxic && r.gas) {
+      var gList = Array.isArray(r.gas) ? r.gas : [r.gas];
+      for (var gi = 0; gi < gList.length; gi++) if (toxic[gList[gi]]) hasToxic = true;
+    }
+    if (hasToxic) {
+      if (gear.goggles.name === 'Полнолицевой респиратор' && gear.goggles.dur > 0) {
+        gear.goggles.dur = Math.max(0, gear.goggles.dur - 5);
+        if (gear.goggles.dur === 0) { gear.goggles.name = 'Не надета'; gear.goggles.max = 0; }
+      } else {
+        hp = Math.max(0, hp - 15);
+        document.getElementById('info').innerText += '\n☠️ ОПАСНО! Воздействие ядовитых паров: -15% ТБ! Обычные очки от газов не защищают — нужен Полнолицевой респиратор!';
+      }
+    }
     updateUI();
+    if (hp === 0) { alert('☠️ Отравление ядовитыми газами! Начинаем заново.'); resetGame(); }
   } else {
+
     var altKey = pair.join('+') + '+' + (isHot ? 'cold' : 'heat');
     if (recipes[altKey]) {
       document.getElementById('info').innerText = isHot
@@ -4358,6 +4360,7 @@ function unlockAchievement(id) {
   }
 
   document.getElementById('info').innerText = '📖 Справочник химика:\n🏆 ДОСТИЖЕНИЕ ОТКРЫТО: ' + ach.title + '!\nСекретная награда получена: ' + ach.rewardText + '.';
+  syncProfileToCloud();
   updateUI();
 }
 
@@ -4874,9 +4877,11 @@ function loadLeaderboard() {
           data[id].id = id;
           if (id === playerProfile.id && data[id].isHost && !playerProfile.isHost) {
           playerProfile.isHost = true; saveGame(false); renderProfileUI();
+        }
           list.push(data[id]);
         }
       }
+
       list.sort(function(a, b) {
         if ((b.unique || 0) !== (a.unique || 0)) return (b.unique || 0) - (a.unique || 0);
         return (b.cooked || 0) - (a.cooked || 0);
