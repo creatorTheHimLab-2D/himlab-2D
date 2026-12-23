@@ -1268,7 +1268,7 @@
       <button class="action" style="background:#00b894; color:#fff; font-size:14px;" onclick="saveGame(true)">💾 Сохранить прогресс</button>
       <button class="action" id="btn-hints" style="background:#0984e3; color:#fff; font-size:14px;" onclick="toggleHints()">📖 Подсказки: ВКЛ</button>
       <button class="action" style="background:#fdcb6e; color:#2d3436; font-size:14px;" onclick="openAchievements()">🏆 Достижения (<span id="ach-count">0/4</span>)</button>
-      <button class="action" style="background:#6c5ce7; color:#fff; font-size:14px;" onclick="openUpdates()">📜 Обновления (v2.4)</button>
+      <button class="action" style="background:#6c5ce7; color:#fff; font-size:14px;" onclick="openUpdates()">📜 Обновления (v2.5)</button>
       <button class="action" style="background:#d63031; color:#fff; font-size:14px;" onclick="resetGame()">🔄 Сбросить игру и начать заново</button>
     </div>
     <div id="save-status" style="font-size:12px; color:#636e72; margin-top:10px;">Автосохранение активно</div>
@@ -1373,8 +1373,18 @@
     </div>
     <div style="max-height:270px; overflow-y:auto; padding-right:6px; font-size:13px; line-height:1.45;">
 
+
+     <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
+        <b style="color:#0984e3;">Версия 2.5 (Текущая)</b> — Галогены, фосфор, концентрация кислот и защита от газов<br>
+        • <b>Новые неметаллы и вложенный каталог:</b> в Магазин добавлены <b>Фтор (F), Хлор (Cl), Бром (Br), Иод (I)</b>, а также отдельный подраздел <b>Фосфора</b> с тремя модификациями (Белый P₄, Красный P, Чёрный) и лабораторным синтезом <b>Металлического фосфора</b> при прокаливании.<br>
+        • <b>Разбавление кислот:</b> при вливании концентрированных H₂SO₄ и HNO₃ в воду теперь образуются <b>разбавленные кислоты</b> (`H2SO4(разб.)`, `HNO3(разб.)`) со своими продуктами реакций (выделение NO↑ с медью и серебром, H₂↑ с железом).<br>
+        • <b>Более 40 новых кислот, оксидов и солей:</b> галогеноводороды (`HF`, `HCl`, `HBr`, `HI`), хлорные и фосфорные кислоты, качественные реакции на галогениды (`AgCl`, `AgBr`, `AgI`) и фосфаты (`Ag3PO4`, `FePO4`, `Cu3(PO4)2`) для Воронки, а также ловушки ЕГЭ (`Cl2 + NaOH` на холоде и при нагревании, реакция `P4` со щёлочью с выделением фосфина `PH3`).<br>
+        • <b>Полнолицевой респиратор ☣️:</b> добавлен новый уровень защиты глаз и дыхания (300 ₽). При работе с ядовитыми газами и парами без респиратора снимается 15% ТБ в обход обычных очков.<br>
+        • <b>Автогенератор в Таблице Менделеева:</b> теперь при клике на <b>любой из 86 элементов</b> I–VI периодов автоматически рассчитываются слои, электронная формула (с учётом проскока электрона) и квантовые ячейки.<br>
+        • <b>Досье игроков в Топ-15 и мобильное управление:</b> достижения привязаны к облачному профилю, при клике на игрока в рейтинге открывается его полная статистика и список наград, а на смартфонах Склад автоматически сворачивается после выбора реактива.
+      </div>
       <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px dashed #dfe6e9;">
-        <b style="color:#0984e3;">Версия 2.4 (Текущая)</b> — Расширение базы соединений и реакций<br>
+        <b style="color:#0984e3;">Версия 2.4 </b> — Расширение базы соединений и реакций<br>
         • <b>23 новых соединения:</b> добавлены пероксиды (`H2O2`, `Li2O2`), водный раствор аммиака (`NH4OH`), гидроксокомплексы бериллия (`Na2[Be(OH)4]`, `Li2[Be(OH)4]`), гидрокарбонаты, недостающие карбонаты, сульфиты, нитриты, пирит (`FeS2`), бинарные соединения бериллия и метан (`CH4`).<br>
         • <b>Полное покрытие синтеза:</b> добавлено более 60 новых реакций получения, обмена и термического разложения — теперь каждое из 105 веществ в игре имеет рабочий способ получения.<br>
         • <b>Визуализация новых осадков:</b> для малахита `(CuOH)2CO3`, сульфита меди и нитрита серебра настроены цвета в пробирках и на фильтре воронки.
@@ -5014,10 +5024,13 @@ if (playerProfile.id) syncProfileToCloud();
 <script>
 // >>>>>> ОКНО 9: СЕНСОРНОЕ УПРАВЛЕНИЕ ДЛЯ ТЕЛЕФОНА <<<<<<
 (function() {
-  var meta = document.createElement('meta');
-  meta.name = 'viewport';
+  var meta = document.querySelector('meta[name="viewport"]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.name = 'viewport';
+    document.head.appendChild(meta);
+  }
   meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
-  document.head.appendChild(meta);
 
   var picked = null;
 
@@ -5054,6 +5067,7 @@ if (playerProfile.id) syncProfileToCloud();
       if (tubes[targetId].items.length > 0) {
         picked = { type: 'TUBE', val: targetId };
         highlightPick();
+        document.getElementById('info').innerText = '📖 Справочник:\n👆 Выбрана пробирка ' + targetId + '. Нажми на другую пробирку, Склад или Воронку!';
       }
       return;
     }
@@ -5084,7 +5098,7 @@ if (playerProfile.id) syncProfileToCloud();
           return;
         }
         inv[el]--;
-        tubes[targetId].items = new Array(el);
+        tubes[targetId].items = [el];
         tubes[targetId].ready = el;
         showInfo(el, false, '');
         updateUI();
@@ -5092,9 +5106,12 @@ if (playerProfile.id) syncProfileToCloud();
     }
   }
 
-  document.getElementById('tube1').onclick = function() { handleTubeTap(1); };
-  document.getElementById('tube2').onclick = function() { handleTubeTap(2); };
-  document.getElementById('clamp-zone').onclick = function() { handleTubeTap(3); };
+  var t1 = document.getElementById('tube1');
+  var t2 = document.getElementById('tube2');
+  var cz = document.getElementById('clamp-zone');
+  if (t1) { t1.style.cursor = 'pointer'; t1.addEventListener('click', function(e) { e.stopPropagation(); handleTubeTap(1); }); }
+  if (t2) { t2.style.cursor = 'pointer'; t2.addEventListener('click', function(e) { e.stopPropagation(); handleTubeTap(2); }); }
+  if (cz) { cz.style.cursor = 'pointer'; cz.addEventListener('click', function(e) { e.stopPropagation(); handleTubeTap(3); }); }
 
   function bindJarClicks() {
     var jars = document.querySelectorAll('#inv .jar');
@@ -5103,6 +5120,7 @@ if (playerProfile.id) syncProfileToCloud();
         var titleText = card.querySelector('.jar-title').innerText;
         var sym = titleText.split(' ').shift();
         card.setAttribute('data-el', sym);
+        card.style.cursor = 'pointer';
         card.onclick = function(ev) {
           if (ev.target.tagName === 'BUTTON') return;
           ev.stopPropagation();
@@ -5112,6 +5130,10 @@ if (playerProfile.id) syncProfileToCloud();
           }
           picked = { type: 'JAR', val: sym };
           highlightPick();
+          if (window.innerWidth <= 760 && rackOpen) {
+            toggleRack();
+          }
+          document.getElementById('info').innerText = '📖 Справочник:\n👆 Выбрано: ' + db[sym].name + ' (' + sym + '). Теперь нажми на нужную пробирку!';
         };
       })(jars[i]);
     }
@@ -5126,20 +5148,22 @@ if (playerProfile.id) syncProfileToCloud();
   bindJarClicks();
 
   var rackEl = document.getElementById('inv');
-  rackEl.onclick = function() {
-    if (picked && picked.type === 'TUBE') {
-      var srcId = picked.val;
-      clearPick();
-      var t = tubes[srcId];
-      if (t.ready) {
-        inv[t.ready] = (inv[t.ready] || 0) + 1;
-        t.items = new Array();
-        t.ready = null;
-        t.split = null;
-        updateUI();
+  if (rackEl) {
+    rackEl.addEventListener('click', function() {
+      if (picked && picked.type === 'TUBE') {
+        var srcId = picked.val;
+        clearPick();
+        var t = tubes[srcId];
+        if (t.ready) {
+          inv[t.ready] = (inv[t.ready] || 0) + 1;
+          t.items = [];
+          t.ready = null;
+          t.split = null;
+          updateUI();
+        }
       }
-    }
-  };
+    });
+  }
 
   window.tapFunnel = function() {
     if (picked && picked.type === 'TUBE') {
