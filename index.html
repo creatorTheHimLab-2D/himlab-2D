@@ -226,6 +226,43 @@
   }
   .hood-banner.show { top: 52px; }
 
+  /* ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ ВОРОНКИ И ВИЗУАЛ ПЕРЕГОНКИ */
+  .sep-tabs {
+    display: flex; gap: 6px; margin-bottom: 6px;
+  }
+  .sep-tab-btn {
+    flex: 1; background: #57606f; color: #dfe6e9; border: 2px solid #1e272e;
+    border-radius: 7px; padding: 4px 6px; font-size: 11px; font-weight: bold; cursor: pointer;
+  }
+  .sep-tab-btn.active {
+    background: #0984e3; color: #fff; box-shadow: 0 2px 0 #1e272e;
+  }
+  /* Внешний вид в режиме Перегонки (колба-испаритель + змеевик) */
+  .funnel-dropzone.distill-mode::before {
+    width: 46px; height: 8px; background: #e17055;
+  }
+   .funnel-dropzone.distill-mode::after {
+    content: '🔥'; background: transparent; border: none;
+    top: 86px; left: 22px; right: auto; font-size: 16px;
+  }
+
+  .funnel-dropzone.distill-mode .funnel-cone {
+    width: 96px; height: 78px; clip-path: none;
+    border: 3px solid #2d3436; border-radius: 38% 38% 48% 48%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.65), rgba(116,185,255,0.28));
+  }
+  .funnel-dropzone.distill-mode .filter-paper {
+    width: 84px; height: 42px; clip-path: none; border-top: none;
+    border-radius: 0 0 42px 42px; background: transparent;
+    padding-bottom: 0; overflow: hidden;
+  }
+
+  .funnel-dropzone.distill-mode .funnel-stem {
+    width: 24px; height: 46px; border: none;
+    background: repeating-linear-gradient(155deg, #74b9ff 0px, #74b9ff 5px, #2d3436 5px, #2d3436 8px);
+    border-radius: 6px;
+  }
+
 /* >>>>>> КОНЕЦ ОКНА 1 <<<<<< */
 
 
@@ -714,16 +751,39 @@
   .sol-gel-brown { background-color: #b33939; border-radius: 35% 50% 14px 14px; height: 28px; }
   .sol-gel-green { background-color: #218c74; border-radius: 45% 40% 14px 14px; height: 28px; }
 
-  .sub-mix {
-    width: 100%; height: 52px;
-    border-top: 3px solid rgba(255,255,255,0.8);
+    .sub-mix {
+    width: 100%; height: 100%;
+    position: relative;
+    display: flex; align-items: flex-end; justify-content: center;
     border-radius: 0 0 18px 18px;
-    background: linear-gradient(
-      180deg, rgba(162,155,254,0.88) 0%,
-      rgba(108,92,231,0.85) 50%,
-      #55efc4 55%, #00b894 100%
-    );
+    overflow: hidden;
   }
+  .mix-liq-layer {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 54px;
+    border-top: 3px solid rgba(255,255,255,0.75);
+    border-radius: 0 0 18px 18px;
+    z-index: 1;
+  }
+  .mix-solids-row {
+    position: relative; z-index: 2;
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 2px; padding-bottom: 3px; width: 100%;
+  }
+  .mix-solids-row > div {
+    transform: scale(0.76);
+    transform-origin: bottom center;
+    margin: 0 -4px !important;
+  }
+  .mix-gases-box {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 100%;
+  }
+  .mix-gases-box .sub-gas {
+    transform: scale(0.75);
+    margin: 0 -6px 18px -6px !important;
+  }
+
     .sub-precipitate {
     width: 100%; height: 54px;
     border-top: 3px solid rgba(255,255,255,0.8);
@@ -783,7 +843,34 @@
       #f5f6fa 62%, #b2bec3 100%
     );
   }
-
+   .precip-purple {
+    background: linear-gradient(
+      180deg, rgba(129,236,236,0.5) 0%,
+      rgba(0,206,201,0.45) 58%,
+      #6c5ce7 62%, #130f40 100%
+    );
+  }
+  .precip-bromine {
+    background: linear-gradient(
+      180deg, rgba(129,236,236,0.5) 0%,
+      rgba(0,206,201,0.45) 58%,
+      #b33939 62%, #6d214f 100%
+    );
+  }
+  .precip-red {
+    background: linear-gradient(
+      180deg, rgba(129,236,236,0.5) 0%,
+      rgba(0,206,201,0.45) 58%,
+      #ff7675 62%, #c0392b 100%
+    );
+  }
+  .precip-grey {
+    background: linear-gradient(
+      180deg, rgba(129,236,236,0.5) 0%,
+      rgba(0,206,201,0.45) 58%,
+      #b2bec3 62%, #636e72 100%
+    );
+  }
 
   /* Миниатюра в баночке Склада */
   .jar-preview {
@@ -1004,12 +1091,16 @@
       <div class="drawer-hint">Перетащи баночку в пробирку (листай колесиком):</div>
       <div class="rack-scroll" id="inv"></div>
     </div>
-    <div class="funnel-rack" id="funnel-rack">
+        <div class="funnel-rack" id="funnel-rack">
       <div class="drawer-head" style="background:#1e272e; color:#74b9ff;">
-        <span>🧪 Воронка с фильтром</span>
+        <span id="sep-panel-title">🧪 Воронка с фильтром</span>
         <button class="btn-close" onclick="toggleFunnel()">✖</button>
       </div>
-      <div class="drawer-hint">Перетащи (или нажми) пробирку с осадком на воронку:</div>
+      <div class="sep-tabs">
+        <button class="sep-tab-btn active" id="tab-sep-filter" onclick="setSepMode('filter')">🧪 Фильтр (осадок)</button>
+        <button class="sep-tab-btn" id="tab-sep-distill" onclick="setSepMode('distill')">⚗️ Перегонка (жидк.)</button>
+      </div>
+      <div class="drawer-hint" id="sep-panel-hint">Перетащи (или нажми) пробирку со взвесью на воронку:</div>
       <div class="funnel-stage">
         <div style="width:100%; text-align:center;">
           <div style="font-size:11px; color:#ffeaa7; font-weight:bold; margin-bottom:4px;" id="funnel-top-lbl">Фильтр: пусто</div>
@@ -1021,16 +1112,16 @@
               <div class="drip-stream" id="drip-stream"></div>
             </div>
           </div>
-          <button class="action btn-buy" id="btn-take-solid" style="display:none; font-size:11px; padding:4px 10px; margin-top:4px;" onclick="collectFunnel('solid')">Забрать осадок на склад</button>
+          <button class="action btn-buy" id="btn-take-solid" style="display:none; font-size:11px; padding:4px 10px; margin-top:4px;" onclick="collectFunnel('solid')">Забрать на склад</button>
         </div>
 
-               <div style="width:100%; display:flex; flex-direction:column; align-items:center; border-top:2px dashed #57606f; padding-top:8px;">
-          <div class="flask-wrap" onclick="collectFunnel('liquid')" title="Нажми, чтобы забрать раствор на склад">
+        <div style="width:100%; display:flex; flex-direction:column; align-items:center; border-top:2px dashed #57606f; padding-top:8px;">
+          <div class="flask-wrap" onclick="collectFunnel('liquid')" title="Нажми, чтобы забрать жидкость на склад">
             <div class="flask-neck-rim"></div>
             <div class="erlenmeyer-flask" id="filtrate-flask"></div>
           </div>
           <div style="font-size:11px; color:#55efc4; font-weight:bold; margin-top:4px;" id="funnel-bot-lbl">Колба: пусто</div>
-          <button class="action" id="btn-take-liquid" style="display:none; background:#00b894; color:#fff; font-size:11px; padding:4px 10px; margin-top:4px;" onclick="collectFunnel('liquid')">Забрать раствор на склад</button>
+          <button class="action" id="btn-take-liquid" style="display:none; background:#00b894; color:#fff; font-size:11px; padding:4px 10px; margin-top:4px;" onclick="collectFunnel('liquid')">Забрать на склад</button>
         </div>
       </div>
     </div>
@@ -1216,6 +1307,23 @@
             <div class="pt-cell p" onclick="inspectAtom('At')">85 At<br>Астат</div>
             <div class="pt-cell p" onclick="inspectAtom('Rn')">86 Rn<br>Радон</div>
           </div>
+            
+           <div class="modal-bg" id="reg-prompt-modal">
+  <div class="modal-box" style="width:410px; text-align:center;">
+    <div class="modal-top">
+      <b>🧪 Создай профиль химика!</b>
+      <button class="btn-close" onclick="dismissRegPrompt()">✖</button>
+    </div>
+    <div style="font-size:13.5px; line-height:1.45; margin:8px 0 14px 0;">
+      Ты сейчас играешь как <b>Гость</b>.<br>
+      Зарегистрируй уникальный ник и аватар, чтобы сохранять титулы, достижения и участвовать в рейтинге <b>Топ-15</b>!
+    </div>
+    <div style="display:flex; gap:8px; justify-content:center;">
+      <button class="action btn-clear" onclick="dismissRegPrompt()">Позже</button>
+      <button class="action btn-buy" onclick="goRegisterNow()">👤 Создать аккаунт</button>
+    </div>
+  </div>
+</div>
 
           <div style="font-size:11px; color:#636e72; margin-top:6px;">
             <span style="background:#ff7675; color:#fff; padding:1px 6px; border-radius:4px; font-weight:bold;">s-элементы</span>
@@ -1330,6 +1438,10 @@
         </div>
       </div>
     </div>
+       
+       <div style="margin-top:12px; padding-top:10px; border-top:1.5px dashed #b2bec3; text-align:right;">
+      <button class="action" style="background:#d63031; color:#fff; font-size:12px;" onclick="deletePlayerAccount()">🗑️ Удалить аккаунт</button>
+        </div>
 
     <div id="view-prof-top" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -3074,60 +3186,17 @@ var db = {
   'H+I+heat': { res: 'HI', fx: 'fx-smoke', msg: 'При нагревании иод обратимо соединился с водородом с образованием HI.' },
 
   // Растворение хлора в воде и щелочах (ловушки ЕГЭ!)
-  'Cl+H2O+cold': { split: ['HCl', 'HClO'], fx: 'fx-smoke', msg: 'Хлорная вода! Хлор диспропорционировал в воде на HCl и слабую HClO. Раздели через «🧪 Воронку»!' },
-  'Cl+NaOH+cold': { split: ['NaClO', 'NaCl'], fx: 'fx-smoke', msg: 'Ловушка ЕГЭ! На холоде хлор со щёлочью даёт гипохлорит NaClO («Белизну») и NaCl! Раздели через «🧪 Воронку»!' },
-  'Cl+NaOH+heat': { split: ['NaClO3', 'NaCl'], fx: 'fx-flash', msg: 'Ловушка ЕГЭ! При нагревании хлор со щёлочью даёт хлорат NaClO₃ и NaCl! Раздели через «🧪 Воронку»!' },
-  'H2SO4+NaClO3+cold': { split: ['HClO3', 'Na2SO4'], fx: 'fx-smoke', msg: 'Серная кислота вытеснила хлорноватую кислоту HClO₃ в растворе Na₂SO₄! Отфильтруй!' },
-  'H2SO4+NaClO4+cold': { split: ['HClO4', 'Na2SO4'], fx: 'fx-smoke', msg: 'Серная кислота вытеснила сильную хлорную кислоту HClO₄! Раздели через «🧪 Воронку».' },
+  'Cl+H2O+cold': { split: ['HClO', 'HCl'], distill: true, fx: 'fx-smoke', msg: 'Хлорная вода! Образовались две жидкости: HClO и HCl. Открой «🧪 Воронку» и включи режим «⚗️ Перегонка»!' },
+  'Cl+NaOH+cold': { split: ['NaCl', 'NaClO'], fx: 'fx-smoke', msg: 'Ловушка ЕГЭ! На холоде хлор со щёлочью даёт кристаллы NaCl и раствор гипохлорита NaClO («Белизну»)! Раздели через «🧪 Воронку»!' },
+  'Cl+NaOH+heat': { split: ['NaClO3', 'NaCl'], distill: true, fx: 'fx-flash', msg: 'Ловушка ЕГЭ! При нагревании хлор со щёлочью даёт хлорат NaClO₃ и NaCl! Раздели фракции в «🧪 Воронке» (Перегонка)!' },
+  'H2SO4+NaClO3+cold': { split: ['Na2SO4', 'HClO3'], fx: 'fx-smoke', msg: 'Серная кислота вытеснила жидкую HClO₃, а кристаллы Na₂SO₄ выпали в осадок! Отфильтруй через «🧪 Воронку»!' },
+  'H2SO4+NaClO4+cold': { split: ['Na2SO4', 'HClO4'], fx: 'fx-smoke', msg: 'Серная кислота вытеснила жидкую хлорную кислоту HClO₄ от кристаллов Na₂SO₄! Отфильтруй через «🧪 Воронку»!' },
   'Cl2O7+H2O+cold': { res: 'HClO4', fx: 'fx-flash', msg: 'Высший оксид хлора Cl₂O₇ энергично соединился с водой с образованием хлорной кислоты HClO₄!' },
 
   // Вытеснение менее активных галогенов (F2 > Cl2 > Br2 > I2)
-  'Cl+NaBr+cold': { split: ['Br', 'NaCl'], fx: 'fx-smoke', msg: 'Более активный хлор вытеснил бурый бром Br₂ из бромида натрия! Раздели через «🧪 Воронку».' },
+  'Cl+NaBr+cold': { split: ['Br', 'NaCl'], distill: true, fx: 'fx-smoke', msg: 'Более активный хлор вытеснил бурый жидкий бром Br₂! Раздели жидкости через «🧪 Воронку» (режим Перегонка).' },
   'Cl+NaI+cold': { split: ['I', 'NaCl'], fx: 'fx-smoke', msg: 'Хлор вытеснил тёмно-фиолетовые кристаллы иода I₂ в осадок! Отфильтруй через «🧪 Воронку».' },
-  'Br+NaI+cold': { split: ['I', 'NaBr'], fx: 'fx-smoke', msg: 'Бром вытеснил кристаллы иода I₂ из иодида натрия! Отфильтруй через «🧪 Воронку».' },
-
-  // Металлы + Галогены и Галогеноводородные кислоты
-  'F+Na+cold': { res: 'NaF', fx: 'fx-flash', msg: 'Натрий бурно сгорел во фторе с образованием фторида натрия NaF!' },
-  'F+Li+cold': { res: 'LiF', fx: 'fx-flash', msg: 'Литий энергично прореагировал со фтором — образовался фторид лития LiF!' },
-  'Be+F+heat': { res: 'BeF2', fx: 'fx-flash', msg: 'Бериллий окислился фтором до фторида бериллия BeF₂.' },
-  'Cl+Na+heat': { res: 'NaCl', fx: 'fx-flash', msg: 'Натрий сгорел в хлоре ярким жёлтым пламенем — образовалась поваренная соль NaCl!' },
-  'Cl+Li+heat': { res: 'LiCl', fx: 'fx-flash', msg: 'Литий сгорел в хлоре с образованием хлорида лития LiCl!' },
-  'Be+Cl+heat': { res: 'BeCl2', fx: 'fx-smoke', msg: 'При нагревании бериллий соединился с хлором — получен BeCl₂.' },
-  'Cl+Fe+heat': { res: 'FeCl3', fx: 'fx-flash', msg: 'Ловушка ЕГЭ! Сильный окислитель хлор окисляет железо сразу до +3 (FeCl₃)!' },
-  'Fe+HCl+cold': { res: 'FeCl2', gas: ['H'], fx: 'fx-smoke', msg: 'Ловушка ЕГЭ! Соляная кислота окисляет железо только до +2 (FeCl₂) с выделением H₂↑!' },
-  'Cl+Cu+heat': { res: 'CuCl2', fx: 'fx-flash', msg: 'Медь сгорела в хлоре с образованием хлорида меди (II) CuCl₂!' },
-  'Au+Cl+heat': { res: 'AuCl3', fx: 'fx-flash', msg: 'Хлор окислил благородное золото при нагревании до хлорида золота (III) AuCl₃!' },
-  'Au+HCl+cold': { res: 'AuCl3', fx: 'fx-flash', msg: 'В присутствии окислителя золото перешло в хлорид золота (III) AuCl₃!' },
-
-  'Br+Na+cold': { res: 'NaBr', fx: 'fx-flash', msg: 'Натрий бурно прореагировал с жидким бромом с образованием бромида натрия NaBr!' },
-  'Br+Fe+heat': { res: 'FeBr3', fx: 'fx-flash', msg: 'Бром окислил железо до бромида железа (III) FeBr₃!' },
-  'Fe+HBr+cold': { res: 'FeBr2', gas: ['H'], fx: 'fx-smoke', msg: 'Железо вытеснило водород H₂↑ из бромоводородной кислоты — получен FeBr₂!' },
-  'Br+Cu+heat': { res: 'CuBr2', fx: 'fx-smoke', msg: 'Медь прореагировала с бромом при нагревании с образованием CuBr₂.' },
-
-  'I+Na+heat': { res: 'NaI', fx: 'fx-flash', msg: 'При нагревании натрий соединился с иодом — получен иодид натрия NaI!' },
-  'Fe+I+heat': { res: 'FeI2', fx: 'fx-smoke', msg: 'Ловушка ЕГЭ! Слабый окислитель иод окисляет железо только до +2 (FeI₂)!' },
-  'Cu+I+heat': { res: 'CuI', fx: 'fx-smoke', msg: 'Ловушка ЕГЭ! При реакции меди с иодом образуется белый иодид меди (I) CuI!' },
-
-
-  // 4. Галогены: синтез галогеноводородов, кислородсодержащих кислот и солей
-  'C+P2O5+heat': { res: 'P2O3', gas: ['CO'], fx: 'fx-smoke', msg: 'Уголь восстановил P₂O₅ до оксида фосфора (III) P₂O₃! Угарный газ CO↑ в вытяжке.' },
-  'F+H+cold': { res: 'HF', fx: 'fx-flash', msg: 'Взрыв даже в темноте! Фтор соединился с водородом с образованием плавиковой кислоты HF!' },
-  'Cl+H+heat': { res: 'HCl', fx: 'fx-flash', msg: 'Водород сгорел в хлоре — образовался хлороводород (соляная кислота HCl)!' },
-  'Br+H+heat': { res: 'HBr', fx: 'fx-smoke', msg: 'При нагревании водород соединился с бромом с образованием HBr.' },
-  'H+I+heat': { res: 'HI', fx: 'fx-smoke', msg: 'При нагревании иод обратимо соединился с водородом с образованием HI.' },
-
-  // Растворение хлора в воде и щелочах (ловушки ЕГЭ!)
-  'Cl+H2O+cold': { split: ['HCl', 'HClO'], fx: 'fx-smoke', msg: 'Хлорная вода! Хлор диспропорционировал в воде на HCl и слабую HClO. Раздели через «🧪 Воронку»!' },
-  'Cl+NaOH+cold': { split: ['NaClO', 'NaCl'], fx: 'fx-smoke', msg: 'Ловушка ЕГЭ! На холоде хлор со щёлочью даёт гипохлорит NaClO («Белизну») и NaCl! Раздели через «🧪 Воронку»!' },
-  'Cl+NaOH+heat': { split: ['NaClO3', 'NaCl'], fx: 'fx-flash', msg: 'Ловушка ЕГЭ! При нагревании хлор со щёлочью даёт хлорат NaClO₃ и NaCl! Раздели через «🧪 Воронку»!' },
-  'H2SO4+NaClO3+cold': { split: ['HClO3', 'Na2SO4'], fx: 'fx-smoke', msg: 'Серная кислота вытеснила хлорноватую кислоту HClO₃ в растворе Na₂SO₄! Отфильтруй!' },
-  'H2SO4+NaClO4+cold': { split: ['HClO4', 'Na2SO4'], fx: 'fx-smoke', msg: 'Серная кислота вытеснила сильную хлорную кислоту HClO₄! Раздели через «🧪 Воронку».' },
-  'Cl2O7+H2O+cold': { res: 'HClO4', fx: 'fx-flash', msg: 'Высший оксид хлора Cl₂O₇ энергично соединился с водой с образованием хлорной кислоты HClO₄!' },
-
-  // Вытеснение менее активных галогенов (F2 > Cl2 > Br2 > I2)
-  'Cl+NaBr+cold': { split: ['Br', 'NaCl'], fx: 'fx-smoke', msg: 'Более активный хлор вытеснил бурый бром Br₂ из бромида натрия! Раздели через «🧪 Воронку».' },
-  'Cl+NaI+cold': { split: ['I', 'NaCl'], fx: 'fx-smoke', msg: 'Хлор вытеснил тёмно-фиолетовые кристаллы иода I₂ в осадок! Отфильтруй через «🧪 Воронку».' },
-  'Br+NaI+cold': { split: ['I', 'NaBr'], fx: 'fx-smoke', msg: 'Бром вытеснил кристаллы иода I₂ из иодида натрия! Отфильтруй через «🧪 Воронку».' },
+  'Br+NaI+cold': { split: ['I', 'NaBr'], fx: 'fx-smoke', msg: 'Бром вытеснил тёмно-фиолетовые кристаллы иода I₂ в осадок! Отфильтруй через «🧪 Воронку».' },
 
   // Металлы + Галогены и Галогеноводородные кислоты
   'F+Na+cold': { res: 'NaF', fx: 'fx-flash', msg: 'Натрий бурно сгорел во фторе с образованием фторида натрия NaF!' },
@@ -3218,7 +3287,7 @@ var db = {
   
   // Получение перхлората натрия NaClO4 и хлорноватистой кислоты HClO
   'NaClO3+O+heat': { res: 'NaClO4', fx: 'fx-flash', msg: 'При осторожном окислении хлората натрия при нагревании получен перхлорат NaClO₄!' },
-  'H2CO3+NaClO+cold': { split: ['HClO', 'NaHCO3'], fx: 'fx-smoke', msg: 'Угольная кислота вытеснила слабую HClO из гипохлорита! Раздели через «🧪 Воронку».' },
+  'H2CO3+NaClO+cold': { split: ['NaHCO3', 'HClO'], fx: 'fx-smoke', msg: 'Угольная кислота вытеснила жидкую HClO, а сода NaHCO₃ осталась в осадке! Отфильтруй через «🧪 Воронку».' },
 
   // Галогениды лития, железа и меди
   'Br+Li+cold': { res: 'LiBr', fx: 'fx-flash', msg: 'Литий бурно прореагировал с бромом с образованием бромида лития LiBr!' },
@@ -3718,7 +3787,6 @@ function toggleRack() {
   document.getElementById('btn-storage').className = rackOpen ? 'active' : '';
 }
 var funnelOpen = false;
-var funnelState = { solid: null, liquid: null };
 function tapFunnel() {
   if (funnelState.solid) collectFunnel('solid');
 }
@@ -3728,20 +3796,47 @@ function toggleFunnel() {
   document.getElementById('btn-funnel').className = funnelOpen ? 'active' : '';
 }
 
+var sepMode = 'filter'; // 'filter' или 'distill'
+var funnelState = { solid: null, liquid: null, mode: 'filter' };
+
+function setSepMode(mode) {
+  if (funnelState.solid || funnelState.liquid) {
+    document.getElementById('info').innerText = '📖 Справочник:\n⚠️ Сначала забери разделённые вещества на Склад, прежде чем менять насадку!';
+    return;
+  }
+  sepMode = mode;
+  renderFunnelUI();
+}
+
 function filterTube(srcId) {
   if (busy) return;
   var t = tubes[srcId];
   if (!t || !t.split) {
-    document.getElementById('info').innerText = '📖 Справочник:\nℹ️ Фильтровать нужно только пробирку со взвесью (осадком и раствором после реакции обмена)!';
+    document.getElementById('info').innerText = '📖 Справочник:\nℹ️ Разделять нужно только пробирку со смесью двух продуктов!';
     return;
   }
   if (funnelState.solid || funnelState.liquid) {
-    document.getElementById('info').innerText = '📖 Справочник:\n⚠️ Сначала забери уже отфильтрованные вещества из воронки и нижней колбы на склад!';
+    document.getElementById('info').innerText = '📖 Справочник:\n⚠️ Сначала забери уже разделённые вещества из воронки и нижней колбы на склад!';
     return;
   }
+
+  // Проверка соответствия режима (жидкости -> Перегонка, осадок -> Фильтр)
+  if (t.distill && sepMode !== 'distill') {
+    sepMode = 'distill';
+    renderFunnelUI();
+    document.getElementById('info').innerText = '📖 Справочник:\n💡 В пробирке две жидкости — бумажный фильтр их не разделит! Я переключил прибор в режим «⚗️ Перегонка». Нажми на колбу ещё раз!';
+    return;
+  }
+  if (!t.distill && sepMode === 'distill') {
+    sepMode = 'filter';
+    renderFunnelUI();
+    document.getElementById('info').innerText = '📖 Справочник:\n💡 В пробирке есть твёрдый осадок — переключаю на «🧪 Фильтр»! Нажми на воронку ещё раз.';
+    return;
+  }
+
   busy = true;
-  var solidRes = t.split[0], liqRes = t.split[1];
-  t.items = []; t.ready = null; t.split = null;
+  var topRes = t.split[0], botRes = t.split[1], usedMode = sepMode;
+  t.items = []; t.ready = null; t.split = null; t.distill = false;
   updateUI();
 
   var stream = document.getElementById('drip-stream');
@@ -3749,9 +3844,15 @@ function filterTube(srcId) {
   setTimeout(function() {
     stream.classList.remove('active');
     busy = false;
-    funnelState.solid = solidRes;
-    funnelState.liquid = liqRes;
-    document.getElementById('info').innerText = '📖 Справочник:\n✅ Фильтрование завершено! На фильтре остался осадок ' + db[solidRes].name + ' (' + solidRes + '), а в колбу стёк раствор ' + db[liqRes].name + ' (' + liqRes + ').';
+    funnelState.solid = topRes;
+    funnelState.liquid = botRes;
+    funnelState.mode = usedMode;
+
+    if (usedMode === 'distill') {
+      document.getElementById('info').innerText = '📖 Справочник:\n✅ Перегонка завершена! В перегонной колбе остался ' + db[topRes].name + ' (' + topRes + '), а в приёмник перегнался ' + db[botRes].name + ' (' + botRes + ').';
+    } else {
+      document.getElementById('info').innerText = '📖 Справочник:\n✅ Фильтрование завершено! На фильтре остался осадок ' + db[topRes].name + ' (' + topRes + '), а в колбу стёк раствор ' + db[botRes].name + ' (' + botRes + ').';
+    }
     updateUI();
   }, 750);
 }
@@ -3769,54 +3870,91 @@ function collectFunnel(part) {
     var s = funnelState.solid;
     inv[s] = (inv[s] || 0) + 1;
     funnelState.solid = null;
-    showInfo(s, true, 'Осадок снят с бумажного фильтра и убран на Склад!');
+    var msgTop = (funnelState.mode === 'distill')
+      ? 'Тяжёлая фракция из перегонной колбы убрана на Склад!'
+      : 'Осадок снят с бумажного фильтра и убран на Склад!';
+    showInfo(s, true, msgTop);
     updateUI();
   } else if (part === 'liquid' && funnelState.liquid) {
     var l = funnelState.liquid;
     inv[l] = (inv[l] || 0) + 1;
     funnelState.liquid = null;
-    showInfo(l, true, 'Фильтрат из нижней колбы перелит в баночку и убран на Склад!');
+    var msgBot = (funnelState.mode === 'distill')
+      ? 'Дистиллят из приёмной колбы перелит в баночку и убран на Склад!'
+      : 'Фильтрат из нижней колбы перелит в баночку и убран на Склад!';
+    showInfo(l, true, msgBot);
     updateUI();
   }
 }
 
 function renderFunnelUI() {
+  var zone = document.getElementById('funnel-zone');
   var paper = document.getElementById('filter-paper-box');
   var flask = document.getElementById('filtrate-flask');
   var topLbl = document.getElementById('funnel-top-lbl');
   var botLbl = document.getElementById('funnel-bot-lbl');
   var btnS = document.getElementById('btn-take-solid');
   var btnL = document.getElementById('btn-take-liquid');
+  var tabF = document.getElementById('tab-sep-filter');
+  var tabD = document.getElementById('tab-sep-distill');
+  var pTitle = document.getElementById('sep-panel-title');
+  var pHint = document.getElementById('sep-panel-hint');
   if (!paper) return;
 
-  if (funnelState.solid) {
-   var cakeBg = {
-      'Cu(OH)2': '#0984e3', 'Cu3(PO4)2': '#0984e3',
-      'Fe(OH)2': '#218c74', '(CuOH)2CO3': '#218c74',
-      'Fe(OH)3': '#a04000', 'Ag2O': '#6d4c41', 'CuSO3': '#a04000',
-      'CuS': '#2d3436', 'Ag2S': '#2d3436',
-      'Ag2CO3': '#f1c40f', 'AgNO2': '#f1c40f', 'AgBr': '#f9e79f',
-      'AgI': '#f1c40f', 'Ag3PO4': '#f1c40f', 'FePO4': '#f9e79f',
-      'Cu': '#e17055', 'Ag': '#dfe6e9'
-    };
+  var activeMode = (funnelState.solid || funnelState.liquid) ? funnelState.mode : sepMode;
+  if (tabF) tabF.className = (activeMode === 'filter') ? 'sep-tab-btn active' : 'sep-tab-btn';
+  if (tabD) tabD.className = (activeMode === 'distill') ? 'sep-tab-btn active' : 'sep-tab-btn';
+  if (zone) zone.className = (activeMode === 'distill') ? 'funnel-dropzone distill-mode' : 'funnel-dropzone';
+  if (pTitle) pTitle.innerText = (activeMode === 'distill') ? '⚗️ Фракционная перегонка' : '🧪 Воронка с фильтром';
+  if (pHint) pHint.innerText = (activeMode === 'distill')
+    ? 'Перетащи (или нажми) пробирку со смесью жидкостей на колбу:'
+    : 'Перетащи (или нажми) пробирку с осадком на воронку:';
 
-    var cCol = cakeBg[funnelState.solid] || '#ffffff';
-    paper.innerHTML = '<div class="precipitate-cake" style="background:' + cCol + ';"></div>';
-    topLbl.innerText = 'Фильтр: ' + db[funnelState.solid].name + ' (' + funnelState.solid + ')';
-    btnS.style.display = 'inline-block';
+  if (funnelState.solid) {
+    if (activeMode === 'distill') {
+      // В режиме перегонки сверху жидкая фракция
+      var topVis = db[funnelState.solid].vis;
+      paper.innerHTML = '<div class="' + topVis + '" style="height:28px; width:100%; border-radius:0 0 38px 38px;"></div>';
+      topLbl.innerText = 'Колба-куб: ' + db[funnelState.solid].name + ' (' + funnelState.solid + ')';
+      btnS.innerText = 'Забрать фракцию на склад';
+      btnS.style.display = 'inline-block';
+    } else {
+      // Полная палитра цветов для ВСЕХ осадков и твёрдых веществ!
+      var cakeBg = {
+        'Cu(OH)2': '#0984e3', 'Cu3(PO4)2': '#0984e3',
+        'Fe(OH)2': '#218c74', '(CuOH)2CO3': '#218c74',
+        'Fe(OH)3': '#a04000', 'Fe2O3': '#a04000', 'Ag2O': '#6d4c41', 'CuSO3': '#a04000', 'Be2C': '#a04000', 'Au2O3': '#a04000', 'Au2S3': '#a04000',
+        'CuS': '#2d3436', 'Ag2S': '#2d3436', 'FeO': '#2d3436', 'CuO': '#2d3436', 'Fe3O4': '#2d3436', 'FeS': '#2d3436', 'Li3N': '#2d3436', 'C': '#2d3436', 'P(чёрн.)': '#2d3436',
+        'Ag2CO3': '#f1c40f', 'AgNO2': '#f1c40f', 'AgBr': '#f9e79f', 'AgI': '#f1c40f', 'Ag3PO4': '#f1c40f', 'FePO4': '#f9e79f', 'FeS2': '#f1c40f', 'S': '#f1c40f', 'Na2O2': '#f9e79f', 'Na2S': '#f9e79f', 'NaNO2': '#f9e79f', 'Au(NO3)3': '#f9e79f', 'Au': '#f1c40f',
+        'Cu': '#e17055', 'Cu2O': '#c0392b', 'AuCl3': '#c0392b', 'P': '#c0392b',
+        'I': '#4834d4',
+        'Ag': '#dfe6e9', 'Fe': '#636e72', 'Be': '#7f8c8d', 'P(мет.)': '#b2bec3'
+      };
+      var cCol = cakeBg[funnelState.solid] || '#ffffff';
+      paper.innerHTML = '<div class="precipitate-cake" style="background:' + cCol + ';"></div>';
+      topLbl.innerText = 'Фильтр: ' + db[funnelState.solid].name + ' (' + funnelState.solid + ')';
+      btnS.innerText = 'Забрать осадок на склад';
+      btnS.style.display = 'inline-block';
+    }
   } else {
     paper.innerHTML = '';
-    topLbl.innerText = 'Фильтр: пусто';
+    topLbl.innerText = (activeMode === 'distill') ? 'Колба-куб: пусто' : 'Фильтр: пусто';
     btnS.style.display = 'none';
   }
 
   if (funnelState.liquid) {
-    flask.innerHTML = '<div class="' + db[funnelState.liquid].vis + '" style="height:40px;"></div>';
-    botLbl.innerText = 'Колба: ' + db[funnelState.liquid].name + ' (' + funnelState.liquid + ')';
+    var botVis = db[funnelState.liquid].vis;
+    // Если в колбу попало растворимое вещество с кристаллическим визуалом — рисуем прозрачный раствор
+    if (botVis.indexOf('sub-solid') !== -1) botVis = 'sub-item sub-liq liq-water';
+    flask.innerHTML = '<div class="' + botVis + '" style="height:40px;"></div>';
+    botLbl.innerText = (activeMode === 'distill')
+      ? 'Приёмник: ' + db[funnelState.liquid].name + ' (' + funnelState.liquid + ')'
+      : 'Колба: ' + db[funnelState.liquid].name + ' (' + funnelState.liquid + ')';
+    btnL.innerText = 'Забрать жидкость на склад';
     btnL.style.display = 'inline-block';
   } else {
     flask.innerHTML = '';
-    botLbl.innerText = 'Колба: пусто';
+    botLbl.innerText = (activeMode === 'distill') ? 'Приёмник: пусто' : 'Колба: пусто';
     btnL.style.display = 'none';
   }
 }
@@ -4011,13 +4149,15 @@ function checkReaction(tubeId) {
 
   if (r) {
     triggerFX(tubeId, r.fx);
-    if (r.split) {
+        if (r.split) {
       t.items = [r.split[0], r.split[1]];
       t.ready = null;
       t.split = r.split;
+      t.distill = !!r.distill;
       recordSynthesis(r.split[0]); recordSynthesis(r.split[1]);
       document.getElementById('info').innerText = '📖 Справочник химика:\n⚗️ ' + r.msg;
-    } else {
+    }
+      else {
       t.items = [r.res];
       t.ready = r.res;
       t.split = null;
@@ -4168,29 +4308,68 @@ function renderTube(id) {
       ev.dataTransfer.setData('text', 'TUBE:' + id);
     };
     var matter = document.createElement('div');
-       if (t.split) {
-      var pColors = {
-        'Cu(OH)2': 'precip-blue', 'Cu3(PO4)2': 'precip-blue',
-        'Fe(OH)2': 'precip-green', '(CuOH)2CO3': 'precip-green',
-        'Fe(OH)3': 'precip-brown', 'Ag2O': 'precip-brown', 'CuSO3': 'precip-brown',
-        'CuS': 'precip-black', 'Ag2S': 'precip-black',
-        'Ag2CO3': 'precip-yellow', 'AgNO2': 'precip-yellow',
-        'AgBr': 'precip-yellow', 'AgI': 'precip-yellow',
-        'Ag3PO4': 'precip-yellow', 'FePO4': 'precip-yellow',
-        'Cu': 'precip-cu', 'Ag': 'precip-ag'
-      };
-
-      var extraP = pColors[t.split[0]] ? ' ' + pColors[t.split[0]] : '';
-      matter.className = 'sub-precipitate' + extraP;
-      if (lbl) lbl.innerText = 'Взвесь: ' + t.split[0] + '↓ + ' + t.split[1];
+ 
+      if (t.split) {
+      if (t.distill) {
+        matter.className = 'sub-mix';
+        var dv1 = db[t.split[0]].vis, dv2 = db[t.split[1]].vis;
+        if (dv1.indexOf('sub-solid') !== -1) dv1 = 'sub-item sub-liq liq-water';
+        if (dv2.indexOf('sub-solid') !== -1) dv2 = 'sub-item sub-liq liq-water';
+        matter.innerHTML =
+          '<div class="' + dv1 + ' mix-liq-layer" style="height:56px; opacity:0.85;"></div>' +
+          '<div class="' + dv2 + ' mix-liq-layer" style="height:32px; opacity:0.85; border-top:2px dashed rgba(255,255,255,0.6);"></div>';
+        if (lbl) lbl.innerText = 'Смесь жидк.: ' + t.split[0] + ' + ' + t.split[1];
+      } else {
+        var pColors = {
+          'Cu(OH)2': 'precip-blue', 'Cu3(PO4)2': 'precip-blue',
+          'Fe(OH)2': 'precip-green', '(CuOH)2CO3': 'precip-green',
+          'Fe(OH)3': 'precip-brown', 'Fe2O3': 'precip-brown', 'Ag2O': 'precip-brown', 'CuSO3': 'precip-brown', 'Be2C': 'precip-brown',
+          'CuS': 'precip-black', 'Ag2S': 'precip-black', 'FeO': 'precip-black', 'CuO': 'precip-black', 'Fe3O4': 'precip-black', 'FeS': 'precip-black',
+          'Ag2CO3': 'precip-yellow', 'AgNO2': 'precip-yellow', 'AgBr': 'precip-yellow', 'AgI': 'precip-yellow', 'Ag3PO4': 'precip-yellow', 'FePO4': 'precip-yellow', 'FeS2': 'precip-yellow', 'S': 'precip-yellow',
+          'I': 'precip-purple',
+          'Br': 'precip-bromine',
+          'Cu': 'precip-cu', 'Cu2O': 'precip-red', 'AuCl3': 'precip-red',
+          'Ag': 'precip-ag', 'Fe': 'precip-grey', 'Be': 'precip-grey'
+        };
+        var extraP = pColors[t.split[0]] ? ' ' + pColors[t.split[0]] : '';
+        matter.className = 'sub-precipitate' + extraP;
+        if (lbl) lbl.innerText = 'Взвесь: ' + t.split[0] + '↓ + ' + t.split[1];
+      }
     }
+
     else if (t.items.length === 1) {
       matter.className = db[t.items[0]].vis;
       if (lbl) lbl.innerText = db[t.items[0]].name + ' (' + t.items[0] + ')';
-    } else {
+       } else {
       matter.className = 'sub-mix';
       if (lbl) lbl.innerText = 'Смесь: ' + t.items.join(' + ');
+
+      var v1 = db[t.items[0]].vis, v2 = db[t.items[1]].vis;
+      var isGas1 = v1.indexOf('sub-gas') !== -1, isGas2 = v2.indexOf('sub-gas') !== -1;
+      var isLiq1 = v1.indexOf('sub-liq') !== -1, isLiq2 = v2.indexOf('sub-liq') !== -1;
+
+      if (isGas1 && isGas2) {
+        // Два газа парят в пробирке рядом
+        matter.innerHTML = '<div class="mix-gases-box"><div class="' + v1 + '"></div><div class="' + v2 + '"></div></div>';
+      } else if (isLiq1 && isLiq2) {
+        // Две жидкости — плавное смешивание слоёв
+        matter.innerHTML =
+          '<div class="' + v1 + ' mix-liq-layer" style="height:56px; opacity:0.85;"></div>' +
+          '<div class="' + v2 + ' mix-liq-layer" style="height:32px; opacity:0.85; border-top:2px dashed rgba(255,255,255,0.6);"></div>';
+      } else if (isLiq1 || isLiq2) {
+        // Жидкость + твёрдое тело (или газ в жидкости)
+        var liqVis = isLiq1 ? v1 : v2;
+        var otherVis = isLiq1 ? v2 : v1;
+        matter.innerHTML =
+          '<div class="' + liqVis + ' mix-liq-layer"></div>' +
+          '<div class="mix-solids-row"><div class="' + otherVis + '"></div></div>';
+      } else {
+        // Два твёрдых вещества лежат рядом на дне (или твёрдое + газ)
+        matter.innerHTML =
+          '<div class="mix-solids-row"><div class="' + v1 + '"></div><div class="' + v2 + '"></div></div>';
+      }
     }
+
     box.appendChild(matter);
   } else {
     box.className = 'test-tube' + glow;
