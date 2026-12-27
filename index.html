@@ -6513,29 +6513,31 @@ pullCloudAccount(function() {
   }
   meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
 
-  var picked = null;
+  var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  window.touchPicked = null;
 
-  function clearPick() {
-    picked = null;
+  window.clearTouchPick = function() {
+    window.touchPicked = null;
     var marked = document.querySelectorAll('.touch-picked');
     for (var i = 0; i < marked.length; i++) {
       marked[i].classList.remove('touch-picked');
     }
-  }
+  };
 
   function highlightPick() {
     var marked = document.querySelectorAll('.touch-picked');
     for (var i = 0; i < marked.length; i++) {
       marked[i].classList.remove('touch-picked');
     }
-    if (!picked) return;
-    if (picked.type === 'TUBE') {
-      var tEl = document.getElementById('tube' + picked.val);
+    var p = window.touchPicked;
+    if (!p) return;
+    if (p.type === 'TUBE') {
+      var tEl = document.getElementById('tube' + p.val);
       if (tEl) tEl.classList.add('touch-picked');
-    } else if (picked.type === 'JAR') {
+    } else if (p.type === 'JAR') {
       var jars = document.querySelectorAll('#inv .jar');
       for (var j = 0; j < jars.length; j++) {
-        if (jars[j].getAttribute('data-el') === picked.val) {
+        if (jars[j].getAttribute('data-el') === p.val) {
           jars[j].classList.add('touch-picked');
         }
       }
@@ -6544,23 +6546,24 @@ pullCloudAccount(function() {
 
   function handleTubeTap(targetId) {
     if (busy) return;
-    if (!picked) {
+    var p = window.touchPicked;
+    if (!p) {
       if (tubes[targetId].items.length > 0) {
-        picked = { type: 'TUBE', val: targetId };
+        window.touchPicked = { type: 'TUBE', val: targetId };
         highlightPick();
-        document.getElementById('info').innerText = '📖 Справочник:\n👆 Выбрана пробирка ' + targetId + '. Нажми на другую пробирку, Склад или Воронку!';
+        document.getElementById('info').innerText = '📖 Справочник:\n👆 Выбрана пробирка ' + targetId + '. Нажми на другую пробирку, Воронку или Склад!';
       }
       return;
     }
-    if (picked.type === 'TUBE') {
-      var srcId = picked.val;
-      clearPick();
+    if (p.type === 'TUBE') {
+      var srcId = p.val;
+      window.clearTouchPick();
       if (srcId !== targetId) pourTubes(srcId, targetId);
       return;
     }
-    if (picked.type === 'JAR') {
-      var el = picked.val;
-      clearPick();
+    if (p.type === 'JAR') {
+      var el = p.val;
+      window.clearTouchPick();
       if (!inv[el] || inv[el] <= 0) return;
 
       if (targetId === 3) {
@@ -6594,29 +6597,36 @@ pullCloudAccount(function() {
   if (t2) { t2.style.cursor = 'pointer'; t2.addEventListener('click', function(e) { e.stopPropagation(); handleTubeTap(2); }); }
   if (cz) { cz.style.cursor = 'pointer'; cz.addEventListener('click', function(e) { e.stopPropagation(); handleTubeTap(3); }); }
 
-  function bindJarClicks() {
+  function bindTouchControls() {
     var jars = document.querySelectorAll('#inv .jar');
     for (var i = 0; i < jars.length; i++) {
       (function(card) {
         var titleText = card.querySelector('.jar-title').innerText;
         var sym = titleText.split(' ').shift();
         card.setAttribute('data-el', sym);
+        if (isTouch) card.draggable = false;
         card.style.cursor = 'pointer';
         card.onclick = function(ev) {
           if (ev.target.tagName === 'BUTTON') return;
           ev.stopPropagation();
-          if (picked && picked.type === 'JAR' && picked.val === sym) {
-            clearPick();
+          if (window.touchPicked && window.touchPicked.type === 'JAR' && window.touchPicked.val === sym) {
+            window.clearTouchPick();
             return;
           }
-          picked = { type: 'JAR', val: sym };
+          window.touchPicked = { type: 'JAR', val: sym };
           highlightPick();
           if (window.innerWidth <= 760 && rackOpen) {
             toggleRack();
           }
-          document.getElementById('info').innerText = '📖 Справочник:\n👆 Выбрано: ' + db[sym].name + ' (' + sym + '). Теперь нажми на нужную пробирку!';
+          document.getElementById('info').innerText = '📖 Справочник:\n👆 Выбрано: ' + db[sym].name + ' (' + sym + '). Теперь нажми на пробирку или колбу!';
         };
       })(jars[i]);
+    }
+    if (isTouch) {
+      for (var id = 1; id <= 3; id++) {
+        var tb = document.getElementById('tube' + id);
+        if (tb) tb.draggable = false;
+      }
     }
     highlightPick();
   }
@@ -6624,32 +6634,55 @@ pullCloudAccount(function() {
   var prevUpdate = updateUI;
   updateUI = function() {
     prevUpdate();
-    bindJarClicks();
+    bindTouchControls();
   };
-  bindJarClicks();
+  bindTouchControls();
 
+  // Если выбрана пробирка и нажали на стеллаж или кнопку Склада — убираем готовое вещество на Склад
   var rackEl = document.getElementById('inv');
   if (rackEl) {
     rackEl.addEventListener('click', function() {
-      if (picked && picked.type === 'TUBE') {
-        var srcId = picked.val;
-        clearPick();
+      if (window.touchPicked && window.touchPicked.type === 'TUBE') {
+        var srcId = window.touchPicked.val;
+        window.clearTouchPick();
         var t = tubes[srcId];
-        if (t.ready) {
+        if (t && t.ready) {
           inv[t.ready] = (inv[t.ready] || 0) + 1;
-          t.items = [];
-          t.ready = null;
-          t.split = null;
+          t.items = []; t.ready = null; t.split = null;
           updateUI();
         }
       }
     });
   }
 
+  // Обработка нажатия на круглодонную колбу в Корпусе Органики
+  var orgFlaskEl = document.getElementById('org-flask');
+  if (orgFlaskEl) {
+    orgFlaskEl.addEventListener('click', function(ev) {
+      var p = window.touchPicked;
+      if (p && p.type === 'JAR') {
+        ev.stopPropagation();
+        var el = p.val;
+        window.clearTouchPick();
+        if (el && inv[el] > 0 && orgFlask.items.length < 2) {
+          inv[el]--;
+          orgFlask.items.push(el);
+          orgFlask.ready = (orgFlask.items.length === 1) ? el : null;
+          showInfo(el, false, '');
+          updateUI();
+          if (orgFlask.items.length === 2) checkOrgReaction();
+          else if (orgFlask.items.length === 1 && orgBurnerOn) checkOrgSingle();
+        } else if (orgFlask.items.length >= 2) {
+          document.getElementById('info').innerText = '📖 Справочник:\n⚠️ В круглодонной колбе уже загружено 2 реагента!';
+        }
+      }
+    }, true);
+  }
+
   window.tapFunnel = function() {
-    if (picked && picked.type === 'TUBE') {
-      var srcId = picked.val;
-      clearPick();
+    if (window.touchPicked && window.touchPicked.type === 'TUBE') {
+      var srcId = window.touchPicked.val;
+      window.clearTouchPick();
       filterTube(srcId);
     } else if (funnelState.solid) {
       collectFunnel('solid');
