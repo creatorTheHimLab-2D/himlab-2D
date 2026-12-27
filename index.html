@@ -1550,6 +1550,9 @@
         <div class="ava-grid" id="ava-picker"></div>
         <div style="font-size:12px; font-weight:bold; margin-top:6px;">Придумай уникальный ник:</div>
         <input type="text" id="reg-nick-inp" class="nick-input" maxlength="16" placeholder="Например: Крутой_чувак">
+        <div style="font-size:12px; font-weight:bold; margin-top:6px;">Секретный пароль (для входа с других устройств):</div>
+        <input type="password" id="reg-pass-inp" class="nick-input" maxlength="20" placeholder="Минимум 4 символа">
+        <div id="reg-err" style="color:#d63031; font-size:12px; margin-top:4px;"></div>
         <div id="reg-err" style="color:#d63031; font-size:12px; margin-top:4px;"></div>
         <button class="action btn-buy" style="width:100%; margin-top:10px;" onclick="registerPlayer()">✅ Зарегистрироваться</button>
       </div>
@@ -5345,8 +5348,18 @@ function toggleRankPanel() {
   box.style.display = (box.style.display === 'none') ? 'block' : 'none';
 }
 
-function getHostBadge(isHost) {
-  return isHost ? ' <span style="background:#ffeaa7; color:#d35400; border:1.5px solid #2d3436; border-radius:6px; padding:1px 6px; font-size:11px; font-weight:bold;">[Host] 👑</span>' : '';
+function getPlayerBadges(prof) {
+  if (!prof) return '';
+  var res = '';
+  if (prof.isHost) {
+    res += ' <span style="background:#ffeaa7; color:#d35400; border:1.5px solid #2d3436; border-radius:6px; padding:1px 6px; font-size:11px; font-weight:bold;">[Host] 👑</span>';
+  }
+  if (prof.customTag) {
+    var bg = prof.customTagColor || '#74b9ff';
+    var col = prof.customTagText || '#2d3436';
+    res += ' <span style="background:' + bg + '; color:' + col + '; border:1.5px solid #2d3436; border-radius:6px; padding:1px 6px; font-size:11px; font-weight:bold;">' + prof.customTag + '</span>';
+  }
+  return res;
 }
 
 function formatRegDate(prof) {
@@ -5388,7 +5401,7 @@ function renderProfileUI() {
   var rInfo = getRankInfo(playerProfile.xp || 0);
 
   document.getElementById('prof-ava-show').innerText = playerProfile.avatar;
-  document.getElementById('prof-nick-show').innerHTML = playerProfile.nick + getHostBadge(playerProfile.isHost);
+  document.getElementById('prof-nick-show').innerHTML = playerProfile.nick + getPlayerBadges(playerProfile);
   document.getElementById('btn-prof-title').innerText = '🏅 Титул: ' + rInfo.cur.name + ' ▾';
   document.getElementById('rank-cur-lbl').innerText = rInfo.cur.name;
   document.getElementById('rank-next-lbl').innerText = rInfo.next
@@ -5436,10 +5449,17 @@ function applyGameState(st) {
 
 function registerPlayer() {
   var inp = document.getElementById('reg-nick-inp');
+  var passInp = document.getElementById('reg-pass-inp');
   var err = document.getElementById('reg-err');
   var rawNick = inp.value.trim();
+  var rawPass = passInp ? passInp.value.trim() : '';
+
   if (rawNick.length < 3) {
     err.innerText = '⚠️ Ник должен быть не короче 3 символов!';
+    return;
+  }
+  if (rawPass.length < 4) {
+    err.innerText = '⚠️ Придумай пароль не короче 4 символов!';
     return;
   }
   err.innerText = '⏳ Проверяем профиль в облаке...';
@@ -5451,11 +5471,19 @@ function registerPlayer() {
         for (var k in data) {
           if (data[k] && data[k].nick && data[k].nick.toLowerCase() === rawNick.toLowerCase()) {
             var existing = data[k];
+            if (existing.pass && existing.pass !== rawPass) {
+              err.innerText = '❌ Этот ник уже занят! Введи верный пароль для входа или выбери другой ник.';
+              return;
+            }
             playerProfile = {
               id: k,
               nick: existing.nick,
+              pass: existing.pass || rawPass,
               avatar: existing.avatar || pickedAva,
               isHost: !!existing.isHost,
+              customTag: existing.customTag || null,
+              customTagColor: existing.customTagColor || null,
+              customTagText: existing.customTagText || null,
               createdAt: existing.createdAt || null,
               xp: existing.xp || 0,
               cooked: existing.cooked || 0,
@@ -5463,20 +5491,17 @@ function registerPlayer() {
               questsDone: existing.quests || 0,
               totalEarned: existing.earned || 0
             };
-            if (existing.gameState) {
-              applyGameState(existing.gameState);
-            }
-            if (existing.achs) {
-              unlockedAch = existing.achs;
-            }
+            if (existing.gameState) applyGameState(existing.gameState);
+            if (existing.achs) unlockedAch = existing.achs;
             err.innerText = '';
             ensureDailyQuests();
             ensureXpQuests();
             saveGame(false);
+            syncProfileToCloud();
             updateUI();
             renderProfileUI();
             document.getElementById('info').innerText =
-              '📖 Справочник:\n✅ Вход выполнен: ' + playerProfile.nick + '! Весь прогресс и задания загружены из облака.';
+              '📖 Справочник:\n✅ Вход выполнен: ' + playerProfile.nick + '! Весь прогресс загружен из облака.';
             return;
           }
         }
@@ -5486,13 +5511,13 @@ function registerPlayer() {
       playerProfile.id = 'p_' + nowTs + '_' + Math.floor(Math.random() * 999);
       playerProfile.createdAt = nowTs;
       playerProfile.nick = rawNick;
+      playerProfile.pass = rawPass;
       playerProfile.avatar = pickedAva;
       if (!playerProfile.discovered) playerProfile.discovered = {};
       for (var el in inv) {
         if (inv[el] > 0) playerProfile.discovered[el] = true;
       }
 
-      // Привязываем старт заданий к моменту создания аккаунта
       dailyQuests = { resetAt: 0, list: [] };
       xpQuests = { resetAt: 0, list: [] };
       ensureDailyQuests();
@@ -5516,7 +5541,11 @@ function syncProfileToCloud() {
     nick: playerProfile.nick,
     avatar: playerProfile.avatar,
     isHost: !!playerProfile.isHost,
+    customTag: playerProfile.customTag || null,
+    customTagColor: playerProfile.customTagColor || null,
+    customTagText: playerProfile.customTagText || null,
     createdAt: playerProfile.createdAt || null,
+    pass: playerProfile.pass || null,
     cooked: playerProfile.cooked || 0,
     unique: uCnt,
     discovered: playerProfile.discovered || {},
@@ -5579,7 +5608,7 @@ function deletePlayerAccount() {
  
 function inspectPlayerCard(p) {
   document.getElementById('insp-ava').innerText = p.avatar || '🧪';
-  document.getElementById('insp-nick').innerHTML = p.nick + getHostBadge(p.isHost);
+  document.getElementById('insp-nick').innerHTML = p.nick + getPlayerBadges(p);
   document.getElementById('insp-rank').innerText = '🏅 ' + getChemRank(p.xp || 0) + ' • ' + (p.xp || 0) + ' XP';
   document.getElementById('insp-created').innerText = '📅 Аккаунт создан: ' + formatRegDate(p);
   document.getElementById('insp-cooked').innerText = p.cooked || 0;
@@ -5650,7 +5679,7 @@ function loadLeaderboard() {
           '<div style="display:flex; align-items:center; gap:6px;">' +
             '<span class="lb-rank">' + place + '</span>' +
             '<span style="font-size:18px;">' + (p.avatar || '🧪') + '</span>' +
-            '<div><b>' + p.nick + '</b>' + getHostBadge(p.isHost) + (isMe ? ' (Вы)' : '') +
+            '<div><b>' + p.nick + '</b>' + getPlayerBadges(p) + (isMe ? ' (Вы)' : '') +
             '<div style="font-size:10.5px; color:#636e72;">' + getChemRank(p.xp || 0) + ' • Нажми для досье 🔍</div></div>' +
           '</div>' +
           '<div style="text-align:right; font-size:11px;">' +
@@ -5715,6 +5744,10 @@ function pullCloudAccount(doneCb) {
     .then(function(cloud) {
       clearTimeout(fallbackTimer);
       if (cloud && cloud.nick) {
+        if (cloud.pass) playerProfile.pass = cloud.pass;
+        if (cloud.customTag) playerProfile.customTag = cloud.customTag;
+        if (cloud.customTagColor) playerProfile.customTagColor = cloud.customTagColor;
+        if (cloud.customTagText) playerProfile.customTagText = cloud.customTagText;
         playerProfile.nick = cloud.nick;
         playerProfile.avatar = cloud.avatar || playerProfile.avatar;
         playerProfile.isHost = !!cloud.isHost;
@@ -6267,13 +6300,7 @@ updateUI = function() {
 
 
   // Фильтрация баночек на Складе
-    applyRackFilter(); {
-    var sym = jars[i].querySelector('.jar-title').innerText.split(' ')[0];
-    var isOrg = db[sym] && db[sym].cat === 'organic';
-    if (rackFilter === 'org' && !isOrg) jars[i].style.display = 'none';
-    else if (rackFilter === 'inorg' && isOrg) jars[i].style.display = 'none';
-    else jars[i].style.display = '';
-  }
+    applyRackFilter(); 
 };
 
 var prevBuildState = buildGameState;
